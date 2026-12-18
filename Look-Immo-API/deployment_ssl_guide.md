@@ -1,4 +1,15 @@
 # Look Immo — HTTPS & SSL Deployment Guide
+
+> **LEGACY — reference only.** This guide documents the old bare-metal/PM2
+> deployment (`nginx.conf`, step 3 below: `pm2 start ecosystem.config.js`).
+> The project now deploys via Docker Compose (see
+> `.github/workflows/ci-cd.yml`); the active Nginx config is
+> `../nginx.docker.conf`, which proxies to the containers' published ports
+> (`127.0.0.1:5000` backend, `127.0.0.1:8080` frontend) instead of serving
+> `dist/`/`uploads/` from the host filesystem. The Certbot/Let's-Encrypt and
+> HSTS steps below are still accurate and apply equally to the Docker setup —
+> only the "which file goes in `/etc/nginx/sites-available/`" part differs.
+
 This guide details how to configure **Nginx** as a reverse proxy, obtain free SSL/TLS certificates via **Let's Encrypt (Certbot)**, and enforce **1-Year HSTS** to comply with Organic Law 2004-63 on data privacy.
 
 ---

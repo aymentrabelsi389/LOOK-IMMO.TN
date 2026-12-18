@@ -1,72 +1,98 @@
-import rateLimit from 'express-rate-limit';
+import rateLimit, { type Options } from 'express-rate-limit';
+import { RedisStore } from 'rate-limit-redis';
+import { redisClient } from '../core/cache/redis';
 
 const isProd = process.env.NODE_ENV === 'production';
 
+// In production, counters live in Redis so every backend process/replica shares
+// one count per IP (the default in-memory store gives each process its own,
+// multiplying the effective limit by the replica count). Dev and tests keep the
+// in-memory store: dev limits are effectively unlimited and tests need no Redis.
+const createStore = (prefix: string) => {
+    if (!isProd) return undefined;
+
+    const store = new RedisStore({
+        prefix: `rl:${prefix}:`,
+        // Fail fast while Redis is unreachable instead of queueing; passOnStoreError
+        // below then lets the request through rather than hanging or erroring it.
+        sendCommand: (...args: string[]) => {
+            if (!redisClient.isReady) {
+                return Promise.reject(new Error('Redis not ready'));
+            }
+            return redisClient.sendCommand(args);
+        },
+    });
+
+    // The store loads its Lua scripts from its constructor, which runs at import
+    // time, before connectRedis(). That first attempt is expected to fail; the
+    // store reloads the scripts on its first real request. Mark it handled so it
+    // isn't logged as an unhandled rejection on every boot.
+    store.incrementScriptSha.catch(() => {});
+    store.getScriptSha.catch(() => {});
+
+    return store;
+};
+
+const createLimiter = (
+    prefix: string,
+    windowMs: number,
+    prodMax: number,
+    message: string,
+    devMax = 99999,
+) =>
+    rateLimit({
+        windowMs,
+        max: isProd ? prodMax : devMax,
+        standardHeaders: true,
+        legacyHeaders: false,
+        message: { error: message },
+        store: createStore(prefix),
+        passOnStoreError: true,
+    } satisfies Partial<Options>);
+
 // Global API rate limiter (generous to handle normal navigation)
-export const globalLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: isProd ? 5000 : 999999, // Extremely generous limit for development
-    standardHeaders: true, 
-    legacyHeaders: false, 
-    message: { error: 'Trop de requêtes depuis cette IP, veuillez réessayer dans 15 minutes.' }
-});
+export const globalLimiter = createLimiter(
+    'global', 15 * 60 * 1000, 5000,
+    'Trop de requêtes depuis cette IP, veuillez réessayer dans 15 minutes.',
+    999999,
+);
 
 // Stricter rate limiter for authentication routes (login, register)
-export const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: isProd ? 50 : 99999, // Relaxed limit for auth in development
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de tentatives de connexion depuis cette IP, veuillez réessayer dans 15 minutes.' }
-});
+export const authLimiter = createLimiter(
+    'auth', 15 * 60 * 1000, 50,
+    'Trop de tentatives de connexion depuis cette IP, veuillez réessayer dans 15 minutes.',
+);
 
 // Extremely strict rate limiter for password reset requests to prevent abuse
-export const forgotPasswordLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: isProd ? 5 : 99999, // Stricter limit in production (5 requests per 15 minutes)
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de demandes de réinitialisation de mot de passe, veuillez réessayer dans 15 minutes.' }
-});
+export const forgotPasswordLimiter = createLimiter(
+    'forgot-password', 15 * 60 * 1000, 5,
+    'Trop de demandes de réinitialisation de mot de passe, veuillez réessayer dans 15 minutes.',
+);
 
 // ── Public form submission limiters ─────────────────────────────────────────
 // Applied to unauthenticated POST endpoints to prevent bot flooding.
-// In dev mode limits are lifted so local testing isn't affected.
 
 // Contact form: 5 submissions per IP per 15 minutes
-export const messageLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: isProd ? 5 : 99999,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de messages envoyés depuis cette IP. Veuillez réessayer dans 15 minutes.' },
-});
+export const messageLimiter = createLimiter(
+    'message', 15 * 60 * 1000, 5,
+    'Trop de messages envoyés depuis cette IP. Veuillez réessayer dans 15 minutes.',
+);
 
 // Appointment booking: 5 bookings per IP per 15 minutes
-export const appointmentLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: isProd ? 5 : 99999,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de demandes de rendez-vous depuis cette IP. Veuillez réessayer dans 15 minutes.' },
-});
+export const appointmentLimiter = createLimiter(
+    'appointment', 15 * 60 * 1000, 5,
+    'Trop de demandes de rendez-vous depuis cette IP. Veuillez réessayer dans 15 minutes.',
+);
 
 // Property ratings: 10 per IP per 15 minutes (slightly more lenient — one per property)
-export const ratingLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: isProd ? 10 : 99999,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop d\'avis soumis depuis cette IP. Veuillez réessayer dans 15 minutes.' },
-});
+export const ratingLimiter = createLimiter(
+    'rating', 15 * 60 * 1000, 10,
+    'Trop d\'avis soumis depuis cette IP. Veuillez réessayer dans 15 minutes.',
+);
 
-// Visit tracking: generous but bounded — this fires on real page navigation
-// (multiple per session), but had no limiter at all before, so it was an
-// open DB-write flood vector.
-export const trackVisitLimiter = rateLimit({
-    windowMs: 5 * 60 * 1000,
-    max: isProd ? 100 : 99999,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de requêtes depuis cette IP.' },
-});
+// Visit tracking: generous but bounded — fires on real page navigation
+// (multiple per session), and is otherwise an open DB-write flood vector.
+export const trackVisitLimiter = createLimiter(
+    'track-visit', 5 * 60 * 1000, 100,
+    'Trop de requêtes depuis cette IP.',
+);

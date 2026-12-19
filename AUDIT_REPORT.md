@@ -194,7 +194,7 @@ A full page-by-page UX walkthrough requires either the live site or a running de
 - **Frontend:** 1 test file total despite `vitest` being fully configured — essentially no frontend test coverage.
 - **Reliability:** structured JSON logging via Winston (`src/core/logger/logger.ts`) with separate `app.log`/`error.log`/`exceptions.log`/`rejections.log` files, Sentry wired for both frontend and backend (`VITE_SENTRY_DSN`/`SENTRY_DSN`), and `docker-compose.yml` healthchecks + `restart: always` on every service — this is a genuinely solid reliability baseline already in place.
 - **Confirmed gap:** the recurring Redis abort error (Section 4) was found specifically because logs are being kept and are readable — the logging investment is already paying for itself; the next step is routing `logger.error` calls to an alert (Sentry already captures unhandled exceptions, but this particular error is caught and only logged, so confirm it's also reaching Sentry, or add alerting on repeated `[ANALYTICS]` errors).
-- No automated backup verification, rollback script, or uptime-monitoring config is visible in this repository (these typically live outside the app repo, e.g. a cron job on the VPS or a separate ops repo) — `src/scripts/backup.ts` exists, confirming a backup script is at least written; **verify it actually runs on a schedule on the VPS and that a restore has been test-run at least once.**
+- No automated backup verification, rollback script, or uptime-monitoring config is visible in this repository (these typically live outside the app repo, e.g. a cron job on the VPS or a separate ops repo) — `src/scripts/backup.ts` exists, confirming a backup script is at least written; **verify it actually runs on a schedule on the VPS and that a restore has been test-run at least once.** *(Update: replaced by the nightly `infra/backup/` job, with restore steps in `infra/backup/RESTORE.md`; the old PM2-era `backup.ts`/`restore.sh` were removed.)*
 
 ---
 
@@ -261,7 +261,7 @@ Severity: Medium (see Section 4 / Section 12). Confirm whether this is still occ
 | # | Problem | Solution | Files | Complexity | Benefit | Risk |
 |---|---|---|---|---|---|---|
 | 11 | No full-text/trigram search index on Property/Blog text fields | Add Postgres `pg_trgm` GIN index once listing volume grows | `prisma/schema.prisma` | Medium | Keeps search fast as inventory grows | Low |
-| 12 | No automated backup-restore drill evidence | Schedule a periodic restore test of `backup.ts` output against a scratch DB | `src/scripts/backup.ts` | Medium | Confidence backups actually work when needed | Low |
+| 12 | No automated backup-restore drill evidence | Schedule a periodic restore test of the nightly backup against a scratch DB | `infra/backup/` | Medium | Confidence backups actually work when needed | Low |
 | 13 | 15-min/2-hour access-token window before a role change/deactivation takes effect | Consider a short-TTL Redis denylist for immediate revocation if that SLA matters to you | `src/middleware/auth.ts` | Medium | Faster security response to account compromise/role change | Low |
 
 ---

@@ -188,10 +188,14 @@ app.use((err: Error, req: express.Request, res: express.Response, _next: express
 const server = http.createServer(app);
 initSocket(server);
 connectRedis();
-initExchangeRateCron();
-initMorningReminderCron();
-initRefreshTokenCleanupCron();
-initAnalyticsFlushCron();
+// The deploy's short-lived standby copy sets RUN_CRON_JOBS=false so jobs with
+// outside effects (the 08:00 reminder emails) never run twice.
+if (process.env.RUN_CRON_JOBS !== 'false') {
+    initExchangeRateCron();
+    initMorningReminderCron();
+    initRefreshTokenCleanupCron();
+    initAnalyticsFlushCron();
+}
 startEmailQueueWorker();
 
 server.listen(PORT, () => {

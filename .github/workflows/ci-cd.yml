@@ -127,47 +127,8 @@ jobs:
             # client files from the old PM2 deploy) so git never conflicts.
             git reset --hard origin/${{ github.ref_name }}
 
-            # ── 2. Rebuild containers ─────────────────────────────────────────
-            # Only backend & frontend are rebuilt; db and redis keep running.
-            # Layer cache is on: both Dockerfiles copy package*.json and run
-            # `npm ci` before `COPY . .`, so dependencies are reinstalled only
-            # when a lockfile changes, while any code change still rebuilds
-            # from the COPY step on. --pull re-checks the node base images so
-            # their security updates still land.
-            echo "🔨 Building backend and frontend images..."
-            docker compose build --pull backend frontend
-
-            # ── 3. Recreate only the rebuilt containers with zero data loss ────
-            # --force-recreate ensures the new image is used even if the config
-            # didn't change. db/redis are untouched.
-            echo "♻️  Recreating backend and frontend containers..."
-            docker compose up -d --force-recreate --no-deps backend frontend
-
-            # ── 4. Wait for backend health (migrations run inside CMD) ─────────
-            # The Dockerfile CMD runs: npx prisma migrate deploy && node dist/index.js
-            # so migrations are applied automatically before the server starts.
-            echo "⏳ Waiting for backend to become healthy..."
-            for i in $(seq 1 30); do
-              STATUS=$(docker inspect --format='{{.State.Health.Status}}' look-immo-backend 2>/dev/null || echo "starting")
-              echo "  Attempt $i/30 — status: $STATUS"
-              if [ "$STATUS" = "healthy" ]; then
-                echo "✅ Backend is healthy!"
-                break
-              fi
-              if [ "$i" = "30" ]; then
-                echo "❌ Backend did not become healthy in time. Printing logs..."
-                docker compose logs --tail=50 backend
-                exit 1
-              fi
-              sleep 3
-            done
-
-            # ── 5. Verify frontend is running ──────────────────────────────────
-            docker compose ps frontend
-
-            # ── 6. Reclaim disk from superseded images ────────────────────────
-            # Each build leaves the previous image untagged ("dangling"); only
-            # those are removed — images used by running containers are kept.
-            docker image prune -f
-
-            echo "✅ Deployment finished successfully!"
+            # ── 2. Build and roll out with zero downtime ──────────────────────
+            # Builds both images (layer cache on), then for each changed service
+            # runs a standby copy of the new release that nginx falls back to
+            # while the main container restarts. See infra/deploy.sh.
+            bash infra/deploy.sh

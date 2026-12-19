@@ -43,6 +43,9 @@ services:
     build:
       context: ./Look-Immo-API
       dockerfile: Dockerfile
+    # Named explicitly (same name Compose generated before) so the deploy's
+    # standby container below can run this exact image without rebuilding.
+    image: look-immotn-backend:latest
     container_name: look-immo-backend
     restart: always
     ports:
@@ -92,6 +95,7 @@ services:
         VITE_API_URL: /api
         VITE_BACKEND_URL: ""
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-""}
+    image: look-immotn-frontend:latest
     container_name: look-immo-frontend
     restart: always
     ports:
@@ -108,6 +112,31 @@ services:
         condition: service_healthy
     networks:
       - lookimmo_network
+
+  # ─── DEPLOY STANDBYS (zero-downtime) ────────────────────────────────────────
+  # Started only by infra/deploy.sh (profile "standby"), never by a plain
+  # `docker compose up`. Each runs the NEW image on a spare port while the
+  # main container is replaced; nginx falls back to these ports
+  # (`backup` servers in nginx.docker.conf) so visitors never see a 502.
+  backend_standby:
+    extends: backend
+    profiles: ["standby"]
+    build: !reset null
+    container_name: look-immo-backend-standby
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:5001:5000"
+    environment:
+      RUN_CRON_JOBS: "false"
+
+  frontend_standby:
+    extends: frontend
+    profiles: ["standby"]
+    build: !reset null
+    container_name: look-immo-frontend-standby
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:8081:8080"
 
 # ─── PERSISTENT VOLUMES ───────────────────────────────────────────────────────
 volumes:

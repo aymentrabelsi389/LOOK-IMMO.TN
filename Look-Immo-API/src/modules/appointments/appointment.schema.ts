@@ -50,6 +50,10 @@ export const createAppointmentSchema = z.object({
         source: z.enum(appointmentSources).optional().default('other'),
 
         meetingType: z.enum(meetingTypes).optional().default('visite'),
+
+        // Honeypot (same as messages): a hidden input real visitors never fill.
+        // Bookings are open to guests, so this blocks naive form-filling bots.
+        website: z.string().max(0, "Bot detected").optional(),
     }).refine(
         (data) => data.clientEmail || data.clientPhone,
         { message: "Either clientEmail or clientPhone must be provided", path: ["clientEmail"] }

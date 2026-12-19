@@ -662,7 +662,7 @@ export const appointmentsAPI = {
         return adaptAppointment(data);
     },
 
-    create: async (data: Partial<Appointment>): Promise<Appointment> => {
+    create: async (data: Partial<Appointment> & { website?: string }): Promise<Appointment> => {
         const res = await apiFetch('/appointments', { method: 'POST', body: JSON.stringify(data) });
         const newData = await res.json();
         return adaptAppointment(newData);

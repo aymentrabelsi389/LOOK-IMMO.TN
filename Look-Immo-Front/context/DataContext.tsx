@@ -35,11 +35,16 @@ interface NewMessageInput {
 }
 
 interface NewAppointmentInput {
+  // Who to contact: the logged-in user's details, or what a guest typed.
+  clientName: string;
+  clientPhone?: string;
+  clientEmail?: string;
   propertyId?: string;
   propertyTitle?: string;
   date: string;
   time: string;
   message?: string;
+  website?: string; // honeypot field — forwarded, backend rejects if non-empty
 }
 
 interface DataContextType {
@@ -308,13 +313,14 @@ export const DataProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  // Open to guests: the API links the booking to the account when logged in.
   const handleNewAppointment = async (data: NewAppointmentInput) => {
-    if (!user) return;
     try {
       await appointmentsAPI.create({
-        clientName: user.name,
-        clientEmail: user.email,
-        clientPhone: user.phone || '',
+        clientName: data.clientName,
+        clientEmail: data.clientEmail || '',
+        clientPhone: data.clientPhone || '',
+        website: data.website || '',
         date: data.date,
         time: data.time,
         propertyId: data.propertyId,

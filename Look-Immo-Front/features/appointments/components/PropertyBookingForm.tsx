@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageSquare, Calendar, User as UserIcon, Send, Check } from 'lucide-react';
+import { MessageSquare, Calendar, Send, Check } from 'lucide-react';
 import { Property, User } from '@/types';
 import { CustomDatePicker, CustomTimePicker } from '@/components/ui/DateTimePicker';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -8,9 +8,14 @@ interface PropertyBookingFormProps {
   property: Property;
   user: User | null;
   onOpenAuth: () => void;
-  onSendMessage: (data: { fullName: string; email: string; phone: string; subject: string; message: string }) => Promise<void>;
-  onBookAppointment: (data: { propertyId: string; propertyTitle: string; date: string; time: string; message?: string }) => Promise<void>;
+  onSendMessage: (data: { fullName: string; email: string; phone: string; subject: string; message: string; website?: string }) => Promise<void>;
+  onBookAppointment: (data: {
+    clientName: string; clientPhone: string; clientEmail: string; website?: string;
+    propertyId: string; propertyTitle: string; date: string; time: string; message?: string;
+  }) => Promise<void>;
 }
+
+const inputClass = 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 text-gray-900';
 
 export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
   property,
@@ -25,20 +30,24 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
   const [appointmentForm, setAppointmentForm] = useState({ date: '', time: '', message: '' });
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [appointmentSubmitted, setAppointmentSubmitted] = useState(false);
+  // Visitors don't need an account: they leave a name and a way to reach them.
+  // website is a honeypot (hidden; bots fill it, the API rejects it).
+  const [guest, setGuest] = useState({ name: '', phone: '', email: '', website: '' });
+
+  const contact = user
+    ? { name: user.name, email: user.email, phone: user.phone || '', website: '' }
+    : guest;
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      onOpenAuth();
-      return;
-    }
     try {
       await onSendMessage({
-        fullName: user.name,
-        email: user.email,
-        phone: user.phone || '',
+        fullName: contact.name,
+        email: contact.email,
+        phone: contact.phone,
         subject: `${t('aboutPropertySubject')}: ${property.title}`,
-        message: contactForm.message
+        message: contactForm.message,
+        website: contact.website
       });
       setFormSubmitted(true);
       setTimeout(() => setFormSubmitted(false), 3000);
@@ -50,12 +59,12 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
 
   const handleAppointmentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) {
-      onOpenAuth();
-      return;
-    }
     try {
       await onBookAppointment({
+        clientName: contact.name,
+        clientPhone: contact.phone,
+        clientEmail: contact.email,
+        website: contact.website,
         propertyId: property.id,
         propertyTitle: property.title,
         date: appointmentForm.date,
@@ -69,6 +78,52 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
       console.error(err);
     }
   };
+
+  // Logged in: who is sending. Guest: the fields to reach them. The message
+  // API needs an email; a booking only needs the phone.
+  const renderContactFields = (tab: 'message' | 'appointment') => user ? (
+    <div className="bg-gray-50 rounded-xl p-3 mb-4">
+      <p className="text-xs text-gray-500 mb-1">{t('loggedInAs')}</p>
+      <p className="font-semibold text-gray-900">{user.name}</p>
+      <p className="text-sm text-gray-600">{user.email}</p>
+    </div>
+  ) : (
+    <>
+      <div>
+        <label htmlFor={`${tab}-guest-name`} className="block text-sm font-semibold text-gray-700 mb-2">{t('fullNameLabel')}</label>
+        <input id={`${tab}-guest-name`} type="text" autoComplete="name" required minLength={2} maxLength={100}
+          value={guest.name} onChange={(e) => setGuest({ ...guest, name: e.target.value })}
+          placeholder={t('fullNamePlaceholder')} className={inputClass} />
+      </div>
+      <div>
+        <label htmlFor={`${tab}-guest-phone`} className="block text-sm font-semibold text-gray-700 mb-2">{t('guestPhoneLabel')}</label>
+        <input id={`${tab}-guest-phone`} type="tel" autoComplete="tel" inputMode="tel" required minLength={8} maxLength={25}
+          pattern="[0-9+\-\s()]+" value={guest.phone} onChange={(e) => setGuest({ ...guest, phone: e.target.value })}
+          placeholder={t('phonePlaceholder')} className={inputClass} />
+      </div>
+      <div>
+        <label htmlFor={`${tab}-guest-email`} className="block text-sm font-semibold text-gray-700 mb-2">
+          {tab === 'message' ? t('emailLabel') : t('emailOptionalLabel')}
+        </label>
+        <input id={`${tab}-guest-email`} type="email" autoComplete="email" required={tab === 'message'}
+          value={guest.email} onChange={(e) => setGuest({ ...guest, email: e.target.value })}
+          placeholder={t('emailPlaceholder')} className={inputClass} />
+      </div>
+      <div aria-hidden="true" style={{ opacity: 0, position: 'absolute', top: 0, left: 0, height: 0, width: 0, zIndex: -1, overflow: 'hidden' }}>
+        <label htmlFor={`${tab}-website`}>Ne pas remplir</label>
+        <input id={`${tab}-website`} type="text" name="website" tabIndex={-1} autoComplete="off"
+          value={guest.website} onChange={(e) => setGuest({ ...guest, website: e.target.value })} />
+      </div>
+    </>
+  );
+
+  const signInLink = !user && (
+    <p className="text-center text-sm text-gray-500">
+      <button type="button" onClick={onOpenAuth} className="font-semibold text-blue-600 hover:underline">
+        {t('alreadyClientSignIn')}
+      </button>
+    </p>
+  );
 
   return (
     <div className="bg-white rounded-2xl shadow-lg sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
@@ -99,33 +154,11 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
       </div>
 
       <div className="p-6">
-        {!user ? (
-          <div className="text-center py-8">
-            <div className="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-4">
-              <UserIcon size={32} className="text-blue-600" />
-            </div>
-            <h4 className="text-lg font-bold text-gray-900 mb-2">{t('loginRequiredTitle')}</h4>
-            <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-              {t('loginRequiredDesc')}
-            </p>
-            <button
-              onClick={onOpenAuth}
-              className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition shadow-md flex items-center justify-center gap-2"
-            >
-              <UserIcon size={18} />
-              {t('signInButton')}
-            </button>
-          </div>
-        ) : (
-          <>
+        <>
             {/* Tab: Message */}
             {contactTab === 'message' && (
               <form onSubmit={handleContactSubmit} className="space-y-4">
-                <div className="bg-gray-50 rounded-xl p-3 mb-4">
-                  <p className="text-xs text-gray-500 mb-1">{t('loggedInAs')}</p>
-                  <p className="font-semibold text-gray-900">{user.name}</p>
-                  <p className="text-sm text-gray-600">{user.email}</p>
-                </div>
+                {renderContactFields('message')}
                 <div>
                   <label htmlFor="property-contact-message" className="block text-sm font-semibold text-gray-700 mb-2">
                     {t('yourMessageLabel')}
@@ -154,17 +187,14 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
                     {t('messageSentSuccess')}
                   </div>
                 )}
+                {signInLink}
               </form>
             )}
 
             {/* Tab: Appointment */}
             {contactTab === 'appointment' && (
               <form onSubmit={handleAppointmentSubmit} className="space-y-4">
-                <div className="bg-gray-50 rounded-xl p-3 mb-4">
-                  <p className="text-xs text-gray-500 mb-1">{t('loggedInAs')}</p>
-                  <p className="font-semibold text-gray-900">{user.name}</p>
-                  <p className="text-sm text-gray-600">{user.email}</p>
-                </div>
+                {renderContactFields('appointment')}
                 <div>
                   <label htmlFor="booking-apt-date" className="block text-sm font-semibold text-gray-700 mb-2">
                     {t('chooseDateLabel')}
@@ -213,10 +243,10 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
                     {t('appointmentRequestedSuccess')}
                   </div>
                 )}
+                {signInLink}
               </form>
             )}
-          </>
-        )}
+        </>
       </div>
     </div>
   );

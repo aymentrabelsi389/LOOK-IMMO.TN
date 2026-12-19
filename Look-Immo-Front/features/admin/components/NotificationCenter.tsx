@@ -531,7 +531,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
             <Bell size={18} className="text-brand-teal" />
             <h3 className="text-white font-black text-base tracking-wide">Notifications</h3>
             {unreadCount > 0 && (
-              <span className="ml-1 px-1.5 py-0.5 bg-brand-teal text-white text-[10px] font-bold rounded-full min-w-[18px] text-center">
+              <span className="ml-1 px-1.5 py-0.5 bg-brand-teal-dark text-white text-[10px] font-bold rounded-full min-w-[18px] text-center">
                 {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
@@ -562,7 +562,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
               onClick={() => setFilter(f.key)}
               className={`flex-shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-200 ${
                 filter === f.key
-                  ? 'bg-brand-teal text-white shadow-sm shadow-brand-teal/30'
+                  ? 'bg-brand-teal-dark text-white shadow-sm shadow-brand-teal/30'
                   : 'bg-white/5 text-white/50 hover:bg-white/10 hover:text-white/80'
               }`}
             >

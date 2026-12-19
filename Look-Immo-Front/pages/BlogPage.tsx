@@ -58,7 +58,7 @@ const BlogPage = () => {
                 <div>
                   <div className="relative h-48 overflow-hidden">
                     <img src={post.image} alt={post.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-                    <span className="absolute top-4 left-4 bg-brand-teal text-white text-xs font-bold px-3 py-1 rounded-full">{post.category}</span>
+                    <span className="absolute top-4 left-4 bg-brand-teal-dark text-white text-xs font-bold px-3 py-1 rounded-full">{post.category}</span>
                   </div>
                   <div className="p-6">
                     <div className="flex items-center text-sm text-gray-500 mb-3">

@@ -120,7 +120,7 @@ export const CustomDatePicker: React.FC<DatePickerProps> = ({ id, value, onChang
                   disabled={isPast}
                   className={`h-8 w-full rounded-lg text-sm font-medium transition-all flex items-center justify-center cursor-pointer
                     ${isSelected 
-                      ? 'bg-brand-teal text-white shadow-md shadow-brand-teal/30' 
+                      ? 'bg-brand-teal-dark text-white shadow-md shadow-brand-teal/30' 
                       : isPast
                         ? 'text-gray-300 line-through cursor-not-allowed opacity-40'
                         : isToday 
@@ -277,7 +277,7 @@ export const CustomTimePicker: React.FC<TimePickerProps> = ({ id, value, onChang
               <button
                 type="button"
                 onClick={() => handleCustomConfirm()}
-                className="px-4 py-2 bg-brand-teal hover:bg-brand-teal/90 text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-brand-teal/20 flex items-center justify-center cursor-pointer"
+                className="px-4 py-2 bg-brand-teal-dark hover:bg-brand-dark text-white font-bold text-sm rounded-xl transition-all shadow-md shadow-brand-teal/20 flex items-center justify-center cursor-pointer"
               >
                 Valider
               </button>

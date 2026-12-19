@@ -208,7 +208,7 @@ const HomePage = () => {
               {/* Search Button */}
               <button
                 onClick={handleSearch}
-                className="min-w-[170px] md:w-auto bg-brand-teal hover:bg-cyan-600 text-white font-bold px-10 py-5 rounded-2xl shadow-lg shadow-brand-teal/30 transform hover:scale-105 transition-all duration-300 flex items-center justify-center text-lg z-20"
+                className="min-w-[170px] md:w-auto bg-brand-teal-dark hover:bg-brand-dark text-white font-bold px-10 py-5 rounded-2xl shadow-lg shadow-brand-teal/30 transform hover:scale-105 transition-all duration-300 flex items-center justify-center text-lg z-20"
               >
                 {t('searchButton')}
               </button>

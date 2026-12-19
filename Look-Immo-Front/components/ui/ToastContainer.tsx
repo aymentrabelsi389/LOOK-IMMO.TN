@@ -162,7 +162,7 @@ const ToastContainer = () => {
 
                   {/* Repeated visual badge counter */}
                   {toast.count > 1 && (
-                    <span className="bg-brand-teal text-white text-[9px] px-1.5 py-0.5 rounded-full font-black uppercase shadow-sm">
+                    <span className="bg-brand-teal-dark text-white text-[9px] px-1.5 py-0.5 rounded-full font-black uppercase shadow-sm">
                       {toast.count}x
                     </span>
                   )}

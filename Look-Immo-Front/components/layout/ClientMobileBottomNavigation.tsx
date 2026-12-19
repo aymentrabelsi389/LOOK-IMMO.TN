@@ -146,7 +146,7 @@ const ClientMobileBottomNavigation = () => {
                 }, 220);
               }}
               type="button"
-              className={`absolute -top-6 w-[52px] h-[52px] bg-brand-teal text-white rounded-full flex items-center justify-center shadow-lg shadow-brand-teal/40 border-4 border-[#0C1F32] transition-all duration-300 z-10 cursor-pointer ${
+              className={`absolute -top-6 w-[52px] h-[52px] bg-brand-teal-dark text-white rounded-full flex items-center justify-center shadow-lg shadow-brand-teal/40 border-4 border-[#0C1F32] transition-all duration-300 z-10 cursor-pointer ${
                 isFABAnimating ? 'scale-[1.2] bg-cyan-500 shadow-cyan-500/50' : 'hover:scale-105 active:scale-95'
               }`}
               aria-label="Rechercher"

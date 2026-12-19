@@ -407,7 +407,7 @@ const ListingsPage = () => {
                 className={`
                   w-12 h-12 rounded-xl font-bold transition-all transform active:scale-95
                   ${filters.minBedrooms === num
-                    ? 'bg-brand-teal text-white shadow-lg shadow-brand-teal/30 scale-105'
+                    ? 'bg-brand-teal-dark text-white shadow-lg shadow-brand-teal/30 scale-105'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }
                 `}
@@ -466,7 +466,7 @@ const ListingsPage = () => {
               (filters.minArea || 0) > (filters.isHotDeal ? 1000 : 0)
             ].filter(Boolean).length;
             return activeCount > 0 ? (
-              <span className="w-5 h-5 bg-brand-teal text-white text-[10px] font-extrabold rounded-full flex items-center justify-center animate-in zoom-in">
+              <span className="w-5 h-5 bg-brand-teal-dark text-white text-[10px] font-extrabold rounded-full flex items-center justify-center animate-in zoom-in">
                 {activeCount}
               </span>
             ) : null;
@@ -630,7 +630,7 @@ const ListingsPage = () => {
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
                               className={`w-10 h-10 rounded-lg font-bold transition-all ${currentPage === pageNum
-                                ? 'bg-brand-teal text-white shadow-md'
+                                ? 'bg-brand-teal-dark text-white shadow-md'
                                 : 'bg-white text-gray-600 border border-gray-200 hover:border-brand-teal hover:text-brand-teal'
                                 }`}
                             >

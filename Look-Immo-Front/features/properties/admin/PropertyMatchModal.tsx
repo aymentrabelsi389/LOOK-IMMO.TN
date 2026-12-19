@@ -89,7 +89,7 @@ const PropertyMatchModal = ({ isOpen, onClose, demand, matches, onIgnoreMatch }:
 
             <div>
               <span className="text-[9px] font-semibold text-gray-400 tracking-wide block mb-1">Correspondances</span>
-              <span className="inline-flex items-center px-2 py-0.5 bg-brand-teal text-white text-[9px] font-semibold rounded tracking-wide">
+              <span className="inline-flex items-center px-2 py-0.5 bg-brand-teal-dark text-white text-[9px] font-semibold rounded tracking-wide">
                 {matches.length} match{matches.length > 1 ? 'es' : ''}
               </span>
             </div>

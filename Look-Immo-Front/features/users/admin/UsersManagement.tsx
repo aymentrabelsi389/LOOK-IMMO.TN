@@ -440,7 +440,7 @@ const UsersManagement = ({
                           <button
                             onClick={handleSaveDetails}
                             disabled={isSavingDetails}
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-teal text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-teal-600 transition-all disabled:opacity-60"
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-teal-dark text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-brand-dark transition-all disabled:opacity-60"
                           >
                             <Check size={12} />{isSavingDetails ? '...' : 'Sauver'}
                           </button>

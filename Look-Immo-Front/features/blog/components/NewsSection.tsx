@@ -55,7 +55,7 @@ const NewsSection = ({ blogPosts, onSelectPost }: { blogPosts: BlogPost[], onSel
                       fetchPriority="high"
                       decoding="sync"
                     />
-                    <div className="absolute top-3 left-3 bg-brand-teal px-3 py-1 rounded-full text-xs font-bold text-white uppercase shadow-sm">
+                    <div className="absolute top-3 left-3 bg-brand-teal-dark px-3 py-1 rounded-full text-xs font-bold text-white uppercase shadow-sm">
                       {post.category}
                     </div>
                   </div>

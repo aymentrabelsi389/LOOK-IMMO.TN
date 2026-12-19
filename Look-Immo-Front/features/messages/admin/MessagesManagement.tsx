@@ -244,7 +244,7 @@ const MessagesManagement = ({
                       </div>
                     </div>
                     <div className={`px-2 py-1 rounded text-[8px] font-black uppercase tracking-widest ${
-                      msg.status === 'new' ? 'bg-brand-teal text-white' : 'bg-gray-100 text-gray-500'
+                      msg.status === 'new' ? 'bg-brand-teal-dark text-white' : 'bg-gray-100 text-gray-500'
                     }`}>
                       {msg.status === 'new' ? 'Nouveau' : 'Lu'}
                     </div>

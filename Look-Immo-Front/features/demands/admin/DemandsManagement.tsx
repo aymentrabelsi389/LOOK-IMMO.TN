@@ -441,7 +441,7 @@ const DemandsManagement = ({
                           onClick={() => setCurrentPage(page)}
                           className={`w-8 h-8 rounded-xl text-xs font-bold transition ${
                             currentPage === page
-                              ? 'bg-brand-teal text-white shadow-sm'
+                              ? 'bg-brand-teal-dark text-white shadow-sm'
                               : 'text-gray-600 hover:bg-white border border-transparent hover:border-gray-200'
                           }`}
                         >

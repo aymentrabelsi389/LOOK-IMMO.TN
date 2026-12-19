@@ -77,7 +77,7 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property, onSelect, is
               </span>
             )}
             {(property.isNew && (property.status === 'available' || !property.status)) && (
-              <span className="px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider text-white bg-brand-teal shadow-md flex items-center w-fit">
+              <span className="px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider text-white bg-brand-teal-dark shadow-md flex items-center w-fit">
                 <Sparkles size={9} className="mr-1" /> {t('newBadge')}
               </span>
             )}

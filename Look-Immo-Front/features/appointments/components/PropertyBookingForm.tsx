@@ -4,8 +4,12 @@ import { Property, User } from '@/types';
 import { CustomDatePicker, CustomTimePicker } from '@/components/ui/DateTimePicker';
 import { useTranslation } from '@/hooks/useTranslation';
 
+export type ContactTab = 'message' | 'appointment';
+
 interface PropertyBookingFormProps {
   property: Property;
+  contactTab: ContactTab;
+  onContactTabChange: (tab: ContactTab) => void;
   user: User | null;
   onOpenAuth: () => void;
   onSendMessage: (data: { fullName: string; email: string; phone: string; subject: string; message: string; website?: string }) => Promise<void>;
@@ -19,13 +23,14 @@ const inputClass = 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:out
 
 export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
   property,
+  contactTab,
+  onContactTabChange: setContactTab,
   user,
   onOpenAuth,
   onSendMessage,
   onBookAppointment
 }) => {
   const { t } = useTranslation();
-  const [contactTab, setContactTab] = useState<'message' | 'appointment'>('message');
   const [contactForm, setContactForm] = useState({ message: '' });
   const [appointmentForm, setAppointmentForm] = useState({ date: '', time: '', message: '' });
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -126,7 +131,7 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-2xl shadow-lg sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+    <div id="property-contact" className="scroll-mt-24 bg-white rounded-2xl shadow-lg sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
       {/* Tabs Header */}
       <div className="flex border-b border-gray-100">
         <button

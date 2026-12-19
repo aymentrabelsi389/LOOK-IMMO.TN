@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -14,7 +15,7 @@ vi.mock('@/components/ui/DateTimePicker', () => ({
   ),
 }));
 
-import { PropertyBookingForm } from './PropertyBookingForm';
+import { PropertyBookingForm, ContactTab } from './PropertyBookingForm';
 
 const property = { id: 'p1', title: 'Superbe villa' } as Property;
 const user = { id: 'u1', name: 'Client Connu', email: 'client@example.com', phone: '+216 20 000 000' } as User;
@@ -23,8 +24,13 @@ const setup = (currentUser: User | null) => {
   const onBookAppointment = vi.fn().mockResolvedValue(undefined);
   const onSendMessage = vi.fn().mockResolvedValue(undefined);
   const onOpenAuth = vi.fn();
-  render(<PropertyBookingForm property={property} user={currentUser} onOpenAuth={onOpenAuth}
-    onBookAppointment={onBookAppointment} onSendMessage={onSendMessage} />);
+  // The page owns the open tab (so the mobile bar can open it); mirror that.
+  const Page = () => {
+    const [tab, setTab] = useState<ContactTab>('message');
+    return <PropertyBookingForm property={property} user={currentUser} onOpenAuth={onOpenAuth} contactTab={tab}
+      onContactTabChange={setTab} onBookAppointment={onBookAppointment} onSendMessage={onSendMessage} />;
+  };
+  render(<Page />);
   return { onBookAppointment, onSendMessage, onOpenAuth, ue: userEvent.setup() };
 };
 

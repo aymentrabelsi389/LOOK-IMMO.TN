@@ -72,6 +72,7 @@ const AppContent = () => {
   useMetaPixel(siteSettings?.metaPixelId);
 
   const isAdminView = location.pathname.startsWith('/admin') && isAdminOrAgent;
+  const isPropertyPage = location.pathname.startsWith('/property');
 
   if (isSessionLoading || !siteSettings || isLoading) {
     return <LuxuryLoader message={isSessionLoading ? 'Vérification de la session...' : !siteSettings ? 'Initialisation de la plateforme...' : 'Chargement des propriétés...'} />;
@@ -127,7 +128,7 @@ const AppContent = () => {
       </main>
 
       {!isAdminView && <Footer onNavigate={handleNavigate} settings={siteSettings!} onSearch={handleSearch} onOpenTerms={() => setShowTermsModal(true)} onOpenPrivacy={() => setShowPrivacyModal(true)} />}
-      {!isAdminView && <SocialSidebar settings={siteSettings!} />}
+      {!isAdminView && <SocialSidebar settings={siteSettings!} hideOnMobile={isPropertyPage} />}
 
       <ToastContainer />
 
@@ -147,7 +148,7 @@ const AppContent = () => {
       {isAdminOrAgent ? (
         <MobileBottomNavigation />
       ) : (
-        <ClientMobileBottomNavigation />
+        !isPropertyPage && <ClientMobileBottomNavigation />
       )}
     </div>
   );

@@ -20,7 +20,8 @@ import { PropertyHeader } from '@/features/properties/components/PropertyHeader'
 import { PropertyFeaturesGrid } from '@/features/properties/components/PropertyFeaturesGrid';
 import { PropertyRatingSection } from '@/features/ratings/components/PropertyRatingSection';
 import { PropertyLocationMap } from '@/features/properties/components/PropertyLocationMap';
-import { PropertyBookingForm } from '@/features/appointments/components/PropertyBookingForm';
+import { PropertyBookingForm, ContactTab } from '@/features/appointments/components/PropertyBookingForm';
+import { PropertyMobileBookingBar } from '@/features/appointments/components/PropertyMobileBookingBar';
 import { PropertySimilarListings } from '@/features/properties/components/PropertySimilarListings';
 import { PropertyLightbox } from '@/features/properties/components/PropertyLightbox';
 
@@ -37,7 +38,8 @@ const PropertyDetailsPage: React.FC = () => {
     handleNewAppointment: onBookAppointment,
     handleNewMessage: onSendMessage,
     handleRateProperty: onRate,
-    handleSelectProperty: onSelectProperty
+    handleSelectProperty: onSelectProperty,
+    siteSettings
   } = useData();
 
   const { user, handleToggleFavorite } = useAuthStore();
@@ -59,6 +61,15 @@ const PropertyDetailsPage: React.FC = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [contactTab, setContactTab] = useState<ContactTab>('message');
+  const isStaff = user?.role === 'admin' || user?.role === 'agent';
+
+  // Mobile bar: open the booking tab and jump to the form (it sits ~3 screens
+  // down on a phone; an instant jump beats a long smooth scroll there).
+  const openBookingForm = () => {
+    setContactTab('appointment');
+    document.getElementById('property-contact')?.scrollIntoView({ block: 'start' });
+  };
 
   // Fetch full property (e.g. for complete ratings list)
   useEffect(() => {
@@ -256,6 +267,8 @@ const PropertyDetailsPage: React.FC = () => {
             <div className="lg:col-span-1 space-y-6 opacity-0 animate-fade-in-up delay-150">
               <PropertyBookingForm
                 property={property}
+                contactTab={contactTab}
+                onContactTabChange={setContactTab}
                 user={user}
                 onOpenAuth={onOpenAuth}
                 onSendMessage={onSendMessage}
@@ -270,6 +283,14 @@ const PropertyDetailsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {!isStaff && (
+        <PropertyMobileBookingBar
+          property={property}
+          whatsappNumber={siteSettings?.socialMedia?.whatsapp}
+          onBookVisit={openBookingForm}
+        />
+      )}
 
       {/* Fullscreen Lightbox Modal */}
       <PropertyLightbox

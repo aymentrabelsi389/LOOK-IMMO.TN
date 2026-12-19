@@ -503,7 +503,7 @@ const FinancesManagement = ({ properties, showNotification }: FinancesManagement
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden 2xl:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-gray-50 text-brand-grey text-xs uppercase tracking-wider font-bold border-b border-gray-100">
@@ -603,7 +603,7 @@ const FinancesManagement = ({ properties, showNotification }: FinancesManagement
             </div>
 
             {/* Mobile Cards View */}
-            <div className="md:hidden divide-y divide-gray-100">
+            <div className="2xl:hidden divide-y divide-gray-100">
               {paginatedTransactions.map((tx, index) => (
                 <div
                   key={tx.id}

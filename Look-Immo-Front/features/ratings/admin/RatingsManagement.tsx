@@ -109,7 +109,7 @@ const RatingsManagement = ({
       {/* Main Container */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         {/* Desktop Table View */}
-        <div className="hidden md:block overflow-x-auto">
+        <div className="hidden 2xl:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-gray-50/50">
               <tr className="border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
@@ -197,7 +197,7 @@ const RatingsManagement = ({
         </div>
 
         {/* Mobile Card View */}
-        <div className="md:hidden divide-y divide-gray-100">
+        <div className="2xl:hidden divide-y divide-gray-100">
           {paginatedRatings.length === 0 ? (
             <div className="text-center text-gray-400 py-16 font-bold text-sm uppercase tracking-widest">Aucun avis trouvé</div>
           ) : (

@@ -103,14 +103,16 @@ const PropertiesManagement = ({
 
   return (
     <div className="animate-fade-in-up space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Gestion des Propriétés</h2>
-          <p className="text-sm text-gray-500 mt-1">Gérez et suivez votre portefeuille immobilier</p>
+          <h2 className="text-xl md:text-2xl font-bold text-gray-900">Gestion des Propriétés</h2>
+          <p className="text-xs md:text-sm text-gray-500 mt-0.5">
+            {properties.length} {properties.length > 1 ? 'propriétés enregistrées' : 'propriété enregistrée'} dans votre portefeuille
+          </p>
         </div>
-        <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full md:w-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full xl:w-auto items-stretch sm:items-center">
           {/* Location Filter */}
-          <div className="relative w-full sm:w-44">
+          <div className="relative w-full sm:w-36 lg:w-40">
             <CustomDropdown
               value={propertyCityFilter}
               onChange={setPropertyCityFilter}
@@ -120,7 +122,7 @@ const PropertiesManagement = ({
           </div>
 
           {/* Type Filter */}
-          <div className="relative w-full sm:w-44">
+          <div className="relative w-full sm:w-36 lg:w-40">
             <CustomDropdown
               value={propertyTypeFilter}
               onChange={(v) => setPropertyTypeFilter(v as PropertyType | 'all')}
@@ -129,7 +131,7 @@ const PropertiesManagement = ({
             />
           </div>
           {/* Status Filter */}
-          <div className="relative w-full sm:w-44">
+          <div className="relative w-full sm:w-36 lg:w-40">
             <CustomDropdown
               value={propertyStatusFilter}
               onChange={(v) => setPropertyStatusFilter(v as 'all' | 'available' | 'sold' | 'rented')}
@@ -143,7 +145,7 @@ const PropertiesManagement = ({
             />
           </div>
           {/* Listing Type Filter (Sale / Rent) */}
-          <div className="relative w-full sm:w-44">
+          <div className="relative w-full sm:w-36 lg:w-40">
             <CustomDropdown
               value={propertyListingTypeFilter}
               onChange={(v) => setPropertyListingTypeFilter(v as 'all' | 'sale' | 'rent')}
@@ -158,9 +160,9 @@ const PropertiesManagement = ({
 
           <button 
             onClick={openAddModal} 
-            className="w-full sm:w-auto bg-blue-600 text-white px-5 py-2.5 rounded-xl font-bold flex items-center justify-center shadow-lg shadow-blue-600/20 active:scale-95 transition-all shrink-0"
+            className="w-full sm:w-auto bg-blue-600 text-white px-4 py-2.5 rounded-xl font-bold flex items-center justify-center shadow-lg shadow-blue-600/20 active:scale-95 transition-all shrink-0 text-sm"
           >
-            <Plus size={18} className="mr-2" /> Ajouter
+            <Plus size={18} className="mr-1.5" /> Ajouter
           </button>
         </div>
       </div>
@@ -188,16 +190,16 @@ const PropertiesManagement = ({
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden w-full">
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={onDragEnd} modifiers={[restrictToVerticalAxis]}>
           <div className="flex flex-col overflow-x-auto custom-scrollbar w-full">
-            {/* Table Header - Visible only on Desktop */}
-            <div className="hidden md:flex bg-gray-50 border-b border-gray-100 py-3 text-xs uppercase font-bold text-gray-500 md:min-w-[1100px] w-full">
-              <div className="w-48 px-4 shrink-0">Priorité</div>
-              <div className="flex-1 px-6 min-w-0">Propriété</div>
-              <div className="w-44 px-4 shrink-0">Propriétaire</div>
-              <div className="w-32 px-4 text-center shrink-0">Documents</div>
-              <div className="w-44 px-4 shrink-0">Prix</div>
-              <div className="w-48 px-4 shrink-0">Infos</div>
-              <div className="w-36 px-4 text-center shrink-0">Rendez-vous</div>
-              <div className="w-44 px-4 text-right shrink-0">Actions</div>
+            {/* Table header: 2xl+ only (see SortablePropertyItem); below that rows render as cards. */}
+            <div className="hidden 2xl:grid 2xl:grid-cols-[160px_minmax(180px,1.2fr)_120px_75px_130px_120px_130px_180px] 2xl:items-center bg-gray-50 border-b border-gray-100 py-3 text-xs uppercase font-bold text-gray-500 w-full min-w-[1095px]">
+              <div className="px-3">Priorité</div>
+              <div className="px-4">Propriété</div>
+              <div className="px-3">Propriétaire</div>
+              <div className="px-2 text-center" title="Documents">Docs</div>
+              <div className="px-3">Prix</div>
+              <div className="px-3">Infos</div>
+              <div className="px-3 text-center whitespace-nowrap">Rendez-vous</div>
+              <div className="px-3 text-right whitespace-nowrap">Actions</div>
             </div>
             
             <SortableContext items={paginatedProperties.map(p => p.id)} strategy={verticalListSortingStrategy}>

@@ -167,7 +167,7 @@ const MessagesManagement = ({
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden 2xl:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-gray-50/50">
                   <tr className="border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
@@ -230,7 +230,7 @@ const MessagesManagement = ({
             </div>
 
             {/* Mobile Card View */}
-            <div className="md:hidden divide-y divide-gray-100">
+            <div className="2xl:hidden divide-y divide-gray-100">
               {paginatedMessages.map(msg => (
                 <div key={msg.id} className={`p-5 hover:bg-gray-50 transition-colors space-y-4 ${msg.status === 'new' ? 'bg-brand-teal/5 border-l-4 border-l-brand-teal' : 'bg-white'}`} onClick={() => handleViewMessage(msg)}>
                   <div className="flex justify-between items-start">

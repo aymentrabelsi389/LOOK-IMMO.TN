@@ -125,7 +125,7 @@ const DemandsManagement = ({
               className="w-full pl-12 pr-4 py-3.5 bg-white border border-gray-100 rounded-2xl shadow-sm focus:outline-none focus:border-brand-teal transition-all outline-none"
             />
           </div>
-          <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full lg:w-auto">
+          <div className="flex flex-wrap xl:flex-nowrap gap-2 w-full lg:w-auto">
             {/* Contract Type Filter (Achat / Location / Tous) */}
             <CustomDropdown
               value={contractFilter}
@@ -196,7 +196,7 @@ const DemandsManagement = ({
           ) : (
             <>
               {/* Desktop Table View */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden 2xl:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-gray-50/50">
                     <tr className="border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
@@ -320,7 +320,7 @@ const DemandsManagement = ({
               </div>
 
               {/* Mobile Card View */}
-              <div className="md:hidden divide-y divide-gray-100">
+              <div className="2xl:hidden divide-y divide-gray-100">
                 {paginatedDemands.map((demand, index) => {
                   const matches = getMatchesForDemand(demand);
                   return (

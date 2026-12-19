@@ -71,11 +71,12 @@ const SortablePropertyItem = memo(({
   return (
     <div 
       ref={setNodeRef} 
+      // Table row from 2xl only: its columns need 1095px, more than laptop windows leave beside the 288px sidebar. Below that, the card layout.
       style={style} 
-      className={`group bg-white border-b border-gray-100 last:border-0 hover:bg-blue-50/20 p-4 md:p-0 md:flex md:items-center md:min-w-[1100px] w-full overflow-hidden ${isDragging ? 'shadow-xl ring-2 ring-brand-teal/40 rounded-xl bg-teal-50/30' : ''}`}
+      className={`group bg-white border-b border-gray-100 last:border-0 hover:bg-blue-50/20 p-4 2xl:p-0 2xl:grid 2xl:grid-cols-[160px_minmax(180px,1.2fr)_120px_75px_130px_120px_130px_180px] 2xl:items-center w-full 2xl:min-w-[1095px] overflow-hidden ${isDragging ? 'shadow-xl ring-2 ring-brand-teal/40 rounded-xl bg-teal-50/30' : ''}`}
     >
       {/* Mobile Card Layout */}
-      <div className="flex flex-col w-full md:hidden gap-3">
+      <div className="flex flex-col w-full 2xl:hidden gap-3">
         {/* Mobile Priority and Controls Strip */}
         <div className="flex items-center justify-between gap-2 bg-gray-50/90 p-2 rounded-xl border border-gray-200/70">
           <div className="flex items-center gap-1.5">
@@ -363,7 +364,7 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Priority Column */}
-      <div className="hidden md:flex md:w-48 md:px-4 md:py-4 md:items-center shrink-0">
+      <div className="hidden 2xl:flex px-3 py-3 items-center min-w-0">
         <div className="flex items-center gap-1.5 bg-gray-50 border border-gray-200/80 rounded-xl px-2 py-1.5 shadow-sm w-full">
           {/* Current position badge */}
           <span
@@ -451,18 +452,18 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Handle & Image Row */}
-      <div className="hidden md:flex md:items-center md:flex-1 md:px-6 md:py-4 min-w-0 overflow-hidden">
+      <div className="hidden 2xl:flex items-center px-4 py-3 min-w-0 overflow-hidden">
         <div className="flex items-center flex-1 min-w-0 overflow-hidden">
           <button {...attributes} {...listeners} className="p-2 mr-1 text-gray-400 hover:text-gray-600 cursor-grab active:cursor-grabbing focus:outline-none shrink-0 touch-none">
             <GripVertical size={18} />
           </button>
-          <div className="w-16 h-12 rounded-lg overflow-hidden border border-gray-200 mr-3 shrink-0 relative">
+          <div className="w-14 h-11 rounded-lg overflow-hidden border border-gray-200 mr-3 shrink-0 relative shadow-xs">
             <img src={getImageSrc(p.images?.[0], 'medium')} className="w-full h-full object-cover" alt="" loading="lazy" />
           </div>
           <div className="min-w-0 flex-1 overflow-hidden">
-            <h4 className="font-bold text-gray-900 group-hover:text-blue-600 transition text-sm md:text-base truncate block" title={p.title}>{p.title}</h4>
-            <div className="flex items-center text-[10px] md:text-xs text-gray-400 mt-0.5">
-              <MapPin size={10} className="mr-1 shrink-0" />
+            <h4 className="font-bold text-gray-900 group-hover:text-blue-600 transition text-sm truncate block" title={p.title}>{p.title}</h4>
+            <div className="flex items-center text-[10px] 2xl:text-xs text-gray-400 mt-0.5">
+              <MapPin size={10} className="mr-1 shrink-0 text-gray-400" />
               <span className="truncate">{p.location?.city || (p as unknown as { city?: string }).city || 'N/A'}</span>
             </div>
           </div>
@@ -470,13 +471,13 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Owner Phone Column */}
-      <div className="hidden md:flex md:w-44 md:px-4 md:py-4 md:items-center shrink-0">
+      <div className="hidden 2xl:flex px-3 py-3 items-center min-w-0">
         {p.ownerPhone ? (
           <a 
             href={`tel:${p.ownerPhone}`} 
-            className="text-xs font-bold text-gray-600 hover:text-blue-600 bg-gray-100 hover:bg-blue-50 border border-gray-200 hover:border-blue-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all whitespace-nowrap"
+            className="text-xs font-bold text-gray-600 hover:text-blue-600 bg-gray-100 hover:bg-blue-50 border border-gray-200 hover:border-blue-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all truncate"
           >
-            <span className="text-[10px]">📞</span> {p.ownerPhone}
+            <span className="text-[10px] shrink-0">📞</span> <span className="truncate">{p.ownerPhone}</span>
           </a>
         ) : (
           <span className="text-gray-300 text-xs font-bold">—</span>
@@ -484,16 +485,16 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Documents Column */}
-      <div className="hidden md:flex md:w-32 md:px-4 md:py-4 md:items-center md:justify-center md:gap-3 shrink-0">
+      <div className="hidden 2xl:flex px-2 py-3 items-center justify-center gap-2 min-w-0">
         {p.features?.propertyPlan ? (
           <div className="relative">
             <button
               type="button"
               onClick={() => setActivePlanMenu(!activePlanMenu)}
               title="Plan de la propriété"
-              className="p-2 bg-blue-50 border border-blue-100 text-blue-600 rounded-xl hover:bg-blue-600 hover:text-white transition shadow-sm outline-none"
+              className="p-1.5 bg-blue-50 border border-blue-100 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition shadow-sm outline-none"
             >
-              <FileText size={16} />
+              <FileText size={15} />
             </button>
             {activePlanMenu && (
               <>
@@ -529,9 +530,9 @@ const SortablePropertyItem = memo(({
               type="button"
               onClick={() => setActivePaperMenu(!activePaperMenu)}
               title="Titre bleu / Papier de propriété"
-              className="p-2 bg-purple-50 border border-purple-100 text-purple-600 rounded-xl hover:bg-purple-600 hover:text-white transition shadow-sm outline-none"
+              className="p-1.5 bg-purple-50 border border-purple-100 text-purple-600 rounded-lg hover:bg-purple-600 hover:text-white transition shadow-sm outline-none"
             >
-              <Shield size={16} />
+              <Shield size={15} />
             </button>
             {activePaperMenu && (
               <>
@@ -563,25 +564,25 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Price Column */}
-      <div className="hidden md:block md:w-44 md:px-4 md:py-4 shrink-0">
-        <span className="font-bold text-gray-900 bg-gray-100 px-3 py-1 rounded-lg border border-gray-200 text-sm whitespace-nowrap">
+      <div className="hidden 2xl:block px-3 py-3 min-w-0">
+        <span className="font-bold text-gray-900 bg-gray-100 px-2.5 py-1 rounded-lg border border-gray-200 text-xs whitespace-nowrap inline-block">
           <Price amount={p.price} priceType={p.priceType} />
           {p.listingType === 'rent' && <span className="text-[10px] text-gray-400 ml-0.5"> / Mois</span>}
         </span>
       </div>
 
       {/* Desktop Status & Type Row */}
-      <div className="hidden md:flex md:items-center md:justify-start md:gap-4 md:w-48 md:px-4 md:py-4 shrink-0">
-        <div className="flex gap-2 items-center">
+      <div className="hidden 2xl:flex items-center justify-start gap-2 px-3 py-3 min-w-0">
+        <div className="flex gap-1.5 items-center">
           {/* Only show status badge when not 'available' */}
-          {p.status === 'sold' && <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-800">Vendu</span>}
-          {p.status === 'rented' && <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">Loué</span>}
+          {p.status === 'sold' && <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">Vendu</span>}
+          {p.status === 'rented' && <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-800">Loué</span>}
           <span className={`text-[10px] font-extrabold uppercase tracking-wider whitespace-nowrap ${p.listingType === 'sale' ? 'text-blue-600' : 'text-green-600'}`}>
             {p.listingType === 'sale' ? 'Vente' : 'Location'}
           </span>
         </div>
-        <div className="hidden lg:flex items-center whitespace-nowrap">
-          <div className="flex text-yellow-400 mr-1.5">
+        <div className="hidden xl:flex items-center whitespace-nowrap">
+          <div className="flex text-yellow-400 mr-1">
             <Star size={11} fill="currentColor" />
           </div>
           <span className="text-[10px] text-gray-400 font-bold">{p.averageRating || 0}</span>
@@ -589,26 +590,21 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Rendez-vous Column */}
-      <div className="hidden md:flex md:w-36 md:px-4 md:py-4 md:items-center md:justify-center shrink-0">
+      <div className="hidden 2xl:flex px-3 py-3 items-center justify-center min-w-0">
         {appointmentsCount > 0 ? (
           <button
             onClick={() => openHistoryModal(p)}
-            className="group/btn flex flex-col items-center gap-1 px-3 py-2 rounded-xl border border-emerald-100 bg-emerald-50 hover:bg-emerald-600 hover:border-emerald-600 transition-all active:scale-95 outline-none w-full"
+            className="group/btn flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-100 bg-emerald-50 hover:bg-emerald-600 hover:border-emerald-600 transition-all active:scale-95 outline-none whitespace-nowrap shadow-xs"
             title="Voir l'historique des rendez-vous"
           >
-            <div className="flex items-center gap-1.5">
-              <Calendar size={12} className="text-emerald-500 group-hover/btn:text-white transition-colors" />
-              <span className="text-sm font-black text-emerald-700 group-hover/btn:text-white transition-colors">{appointmentsCount}</span>
-            </div>
-            <div className="flex items-center gap-1">
+            <Calendar size={13} className="text-emerald-500 group-hover/btn:text-white transition-colors shrink-0" />
+            <span className="text-xs font-black text-emerald-700 group-hover/btn:text-white transition-colors">{appointmentsCount}</span>
+            <div className="flex items-center gap-0.5 ml-1">
               {propertyAppointments.filter((a: Appointment) => a.status === 'pending').length > 0 && (
                 <span className="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
               )}
               {propertyAppointments.filter((a: Appointment) => a.status === 'accepted').length > 0 && (
                 <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-              )}
-              {propertyAppointments.filter((a: Appointment) => a.status === 'rejected').length > 0 && (
-                <span className="w-1.5 h-1.5 rounded-full bg-red-400"></span>
               )}
             </div>
           </button>
@@ -618,7 +614,7 @@ const SortablePropertyItem = memo(({
       </div>
 
       {/* Desktop Actions */}
-      <div className="hidden md:flex md:items-center md:justify-end md:gap-2.5 md:w-44 md:px-4 md:py-4 shrink-0">
+      <div className="hidden 2xl:flex items-center justify-end gap-2 px-3 py-3 min-w-0">
         {/* Quick Status Toggle */}
         <button
           type="button"
@@ -644,19 +640,21 @@ const SortablePropertyItem = memo(({
           }`}
         >
           <span className="text-xs">{p.status === 'available' ? '✅' : p.status === 'rented' ? '🟠' : '🔴'}</span>
-          <span className="hidden lg:inline">{p.status === 'available' ? 'Dispo' : p.status === 'rented' ? 'Loué' : 'Vendu'}</span>
+          <span className="inline">{p.status === 'available' ? 'Dispo' : p.status === 'rented' ? 'Loué' : 'Vendu'}</span>
         </button>
         <button 
           onClick={() => openEditModal(p)} 
-          className="w-9 h-9 flex items-center justify-center bg-blue-50 border border-blue-100 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all shadow-sm font-bold active:scale-95 shrink-0"
+          className="w-8 h-8 flex items-center justify-center bg-blue-50 border border-blue-100 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition-all shadow-xs font-bold active:scale-95 shrink-0"
+          title="Modifier"
         >
-          <Edit size={14} />
+          <Edit size={13} />
         </button>
         <button 
           onClick={() => handleDelete(p.id)} 
-          className="w-9 h-9 flex items-center justify-center bg-gray-50 border border-gray-100 text-gray-400 rounded-lg hover:border-red-500 hover:text-red-500 transition-all shadow-sm font-bold active:scale-95 shrink-0"
+          className="w-8 h-8 flex items-center justify-center bg-gray-50 border border-gray-100 text-gray-400 rounded-lg hover:border-red-500 hover:text-red-500 transition-all shadow-xs font-bold active:scale-95 shrink-0"
+          title="Supprimer"
         >
-          <Trash2 size={14} />
+          <Trash2 size={13} />
         </button>
       </div>
     </div>

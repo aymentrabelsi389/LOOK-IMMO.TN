@@ -369,7 +369,7 @@ const AppointmentsManagement = ({
         ) : (
           <>
             {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
+            <div className="hidden 2xl:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-gray-50/50">
                   <tr className="border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
@@ -535,7 +535,7 @@ const AppointmentsManagement = ({
             </div>
 
             {/* Mobile Card View */}
-            <div className="md:hidden divide-y divide-gray-100">
+            <div className="2xl:hidden divide-y divide-gray-100">
               {paginatedAppointments.map((apt, index) => {
                 const data = getDisplayData(apt);
                 return (

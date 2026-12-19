@@ -20,6 +20,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useData } from '@/context/DataContext';
 import { propertiesAPI } from '@/services/api';
 import { formatPropertyType } from '@/features/properties/utils/propertyUtils';
+import { buildListingsQuery, getMaxPriceLimit } from '@/features/properties/utils/listingsQuery';
 import { useTranslation } from '@/hooks/useTranslation';
 
 const ListingsPage = () => {
@@ -114,26 +115,10 @@ const ListingsPage = () => {
   // City list from locationsAPI (already fetched in DataContext)
   const uniqueCities = useMemo(() => [...availableLocations].sort(), [availableLocations]);
 
-  const maxPriceLimit = filters.propertyType === 'land' || filters.isHotDeal ? LAND_OR_HOTDEAL_MAX_PRICE : DEFAULT_MAX_PRICE;
+  const maxPriceLimit = getMaxPriceLimit(filters);
 
   // Build server-side query params from filter state
-  const queryParams = useMemo(() => {
-    const params: Record<string, string | number | undefined> = {
-      page: currentPage,
-      limit: LISTINGS_PER_PAGE,
-      excludeSold: 'true', // Always hide sold/rented properties from public listing
-    };
-    if (filters.query) params.search = filters.query;
-    if (filters.listingType !== 'all') params.type = filters.listingType;
-    if (filters.propertyType !== 'all') params.category = filters.propertyType;
-    if (filters.city !== 'all') params.city = filters.city;
-    if (filters.maxPrice < maxPriceLimit) params.maxPrice = filters.maxPrice;
-    if (filters.minPrice > 0) params.minPrice = filters.minPrice;
-    if (filters.minBedrooms > 0) params.minBedrooms = filters.minBedrooms;
-    if (filters.minArea && filters.minArea > 0) params.minArea = filters.minArea;
-    if (filters.isHotDeal) params.isHotDeal = 'true';
-    return params;
-  }, [filters, currentPage, maxPriceLimit]);
+  const queryParams = useMemo(() => buildListingsQuery(filters, currentPage), [filters, currentPage]);
 
   // Server-side paginated listings query (independent of global DataContext)
   const { data: listingsResult, isLoading: isListingsLoading } = useQuery({

@@ -1,0 +1,15 @@
+# Installed as /etc/fail2ban/jail.d/sshd.local on the VPS.
+# Passwords are already off (00-hardening.conf), so guessing can't succeed;
+# this stops bots from hammering sshd and filling the logs. Repeat offenders
+# get progressively longer bans.
+[sshd]
+enabled  = true
+backend  = systemd
+# Ubuntu's unit is ssh.service; fail2ban's default looks for sshd.service
+# and would silently see nothing.
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+bantime.increment = true
+bantime.maxtime   = 1w

@@ -173,9 +173,10 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property, onSelect, is
               </>
             ) : (
               <>
-                <div className="flex items-center whitespace-nowrap" title="Bedrooms"><BedDouble size={14} className="md:w-4 md:h-4 mr-1 text-brand-teal flex-shrink-0" /><span>{property.features.bedrooms}</span></div>
-                <div className="flex items-center whitespace-nowrap" title="Bathrooms"><Bath size={14} className="md:w-4 md:h-4 mr-1 text-brand-teal flex-shrink-0" /><span>{property.features.bathrooms}</span></div>
-                <div className="flex items-center whitespace-nowrap" title="Area"><Square size={14} className="md:w-4 md:h-4 mr-1 text-brand-teal flex-shrink-0" /><span>{property.features.area} m²</span></div>
+                {/* 0 means "not filled in": omit it rather than show "0". */}
+                {!!property.features.bedrooms && <div className="flex items-center whitespace-nowrap" title="Bedrooms"><BedDouble size={14} className="md:w-4 md:h-4 mr-1 text-brand-teal flex-shrink-0" /><span>{property.features.bedrooms}</span></div>}
+                {!!property.features.bathrooms && <div className="flex items-center whitespace-nowrap" title="Bathrooms"><Bath size={14} className="md:w-4 md:h-4 mr-1 text-brand-teal flex-shrink-0" /><span>{property.features.bathrooms}</span></div>}
+                {!!property.features.area && <div className="flex items-center whitespace-nowrap" title="Area"><Square size={14} className="md:w-4 md:h-4 mr-1 text-brand-teal flex-shrink-0" /><span>{property.features.area} m²</span></div>}
               </>
             )}
           </div>

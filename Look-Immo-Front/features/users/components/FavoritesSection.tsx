@@ -102,14 +102,18 @@ export const FavoritesSection: React.FC<FavoritesSectionProps> = ({
                       </>
                     ) : (
                       <>
-                        <span className="flex items-center bg-gray-50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md flex-shrink-0">
-                          <BedDouble size={12} className="mr-1 sm:mr-1.5 text-brand-teal flex-shrink-0" />
-                          {property.features.bedrooms} {t('bedroomsShort')}
-                        </span>
-                        <span className="flex items-center bg-gray-50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md flex-shrink-0">
-                          <Bath size={12} className="mr-1 sm:mr-1.5 text-brand-teal flex-shrink-0" />
-                          {property.features.bathrooms} {t('bathroomsShort')}
-                        </span>
+                        {!!property.features.bedrooms && (
+                          <span className="flex items-center bg-gray-50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md flex-shrink-0">
+                            <BedDouble size={12} className="mr-1 sm:mr-1.5 text-brand-teal flex-shrink-0" />
+                            {property.features.bedrooms} {t('bedroomsShort')}
+                          </span>
+                        )}
+                        {!!property.features.bathrooms && (
+                          <span className="flex items-center bg-gray-50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md flex-shrink-0">
+                            <Bath size={12} className="mr-1 sm:mr-1.5 text-brand-teal flex-shrink-0" />
+                            {property.features.bathrooms} {t('bathroomsShort')}
+                          </span>
+                        )}
                       </>
                     )}
                     <span className="flex items-center bg-gray-50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md flex-shrink-0">

@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { FilterState, SiteSettings } from "@/types";
 import logo from "@/look-immo-footer-icon-gold.png";
 import { useTranslation } from "@/hooks/useTranslation";
+import { FacebookIcon, InstagramIcon, WhatsAppIcon, whatsappUrl } from "@/components/ui/SocialIcons";
 
 const smoothScrollTo = (targetId: string, duration: number = 2500) => {
   const target = document.getElementById(targetId);
@@ -206,6 +207,19 @@ const Footer = ({
                 </span>
               </li>
             </ul>
+            {/* Social links live here too: on phones only WhatsApp floats. */}
+            <div className="flex gap-3 mt-5">
+              {[
+                { href: settings?.socialMedia?.facebook, label: "Facebook", Icon: FacebookIcon },
+                { href: settings?.socialMedia?.instagram, label: "Instagram", Icon: InstagramIcon },
+                { href: whatsappUrl(settings?.socialMedia?.whatsapp), label: "WhatsApp", Icon: WhatsAppIcon },
+              ].filter((s) => s.href).map(({ href, label, Icon }) => (
+                <a key={label} href={href!} target="_blank" rel="noopener noreferrer" aria-label={label}
+                  className="w-11 h-11 rounded-full bg-white/10 text-gray-300 hover:bg-brand-teal hover:text-white flex items-center justify-center transition-colors duration-200">
+                  <Icon className="w-5 h-5" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
 

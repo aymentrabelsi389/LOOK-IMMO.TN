@@ -58,21 +58,28 @@ export const PropertyFeaturesGrid: React.FC<PropertyFeaturesGridProps> = ({ prop
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              <div className="text-center p-4 bg-gray-50 rounded-xl">
-                <Square className="mx-auto text-brand-teal mb-2" size={32} />
-                <p className="text-2xl font-bold text-gray-900">{property.features.area}</p>
-                <p className="text-sm text-gray-600">m² {t('surfaceLabel')}</p>
-              </div>
-              <div className="text-center p-4 bg-gray-50 rounded-xl">
-                <BedDouble className="mx-auto text-brand-teal mb-2" size={32} />
-                <p className="text-2xl font-bold text-gray-900">{property.features.bedrooms}</p>
-                <p className="text-sm text-gray-600">{t('bedroomsLabel')}</p>
-              </div>
-              <div className="text-center p-4 bg-gray-50 rounded-xl">
-                <Bath className="mx-auto text-brand-teal mb-2" size={32} />
-                <p className="text-2xl font-bold text-gray-900">{property.features.bathrooms}</p>
-                <p className="text-sm text-gray-600">{t('bathroomsLabel')}</p>
-              </div>
+              {/* 0 means "not filled in": omit the tile rather than show "0". */}
+              {!!property.features.area && (
+                <div className="text-center p-4 bg-gray-50 rounded-xl">
+                  <Square className="mx-auto text-brand-teal mb-2" size={32} />
+                  <p className="text-2xl font-bold text-gray-900">{property.features.area}</p>
+                  <p className="text-sm text-gray-600">m² {t('surfaceLabel')}</p>
+                </div>
+              )}
+              {!!property.features.bedrooms && (
+                <div className="text-center p-4 bg-gray-50 rounded-xl">
+                  <BedDouble className="mx-auto text-brand-teal mb-2" size={32} />
+                  <p className="text-2xl font-bold text-gray-900">{property.features.bedrooms}</p>
+                  <p className="text-sm text-gray-600">{t('bedroomsLabel')}</p>
+                </div>
+              )}
+              {!!property.features.bathrooms && (
+                <div className="text-center p-4 bg-gray-50 rounded-xl">
+                  <Bath className="mx-auto text-brand-teal mb-2" size={32} />
+                  <p className="text-2xl font-bold text-gray-900">{property.features.bathrooms}</p>
+                  <p className="text-sm text-gray-600">{t('bathroomsLabel')}</p>
+                </div>
+              )}
               <div className="text-center p-4 bg-gray-50 rounded-xl">
                 <HomeIcon className="mx-auto text-brand-teal mb-2" size={32} />
                 <p className="text-2xl font-bold text-gray-900 capitalize">{formatPropertyType(property.type, undefined, t)}</p>

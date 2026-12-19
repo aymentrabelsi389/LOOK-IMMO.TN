@@ -389,7 +389,7 @@ const Navbar = ({
               <button
                 onClick={toggleLanguage}
                 aria-label={`Changer la langue (actuel: ${currentLanguage.label})`}
-                className="flex items-center space-x-1 text-brand-dark bg-gray-100 hover:bg-gray-200 active:scale-95 px-2 py-1 rounded-md border border-gray-200 shadow-sm transition"
+                className="flex items-center space-x-1 min-h-10 text-brand-dark bg-gray-100 hover:bg-gray-200 active:scale-95 px-2.5 rounded-lg border border-gray-200 shadow-sm transition"
               >
                 <FlagIcon code={currentLanguage.flagCode} className="w-4 h-3 object-cover rounded-[2px]" />
                 <span className="font-bold text-[11px] leading-none">{currentLanguage.label}</span>
@@ -403,7 +403,7 @@ const Navbar = ({
                   setCurrency(keys[nextIdx]);
                 }}
                 aria-label={`Changer la devise (actuel: ${currency})`}
-                className="flex items-center space-x-1 text-brand-dark bg-gray-100 hover:bg-gray-200 active:scale-95 px-2 py-1 rounded-md border border-gray-200 shadow-sm transition"
+                className="flex items-center space-x-1 min-h-10 text-brand-dark bg-gray-100 hover:bg-gray-200 active:scale-95 px-2.5 rounded-lg border border-gray-200 shadow-sm transition"
               >
                 <FlagIcon code={currentCurrency.flagCode} className="w-4 h-3 object-cover rounded-[2px]" />
                 <span className="font-bold text-[11px] leading-none">{currency}</span>
@@ -411,7 +411,7 @@ const Navbar = ({
 
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`p-1.5 text-brand-dark transition-opacity duration-300 ${isOpen ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+                className={`p-2 text-brand-dark transition-opacity duration-300 ${isOpen ? "opacity-0 pointer-events-none" : "opacity-100"}`}
                 aria-label={isOpen ? "Fermer le menu" : "Ouvrir le menu"}
               >
                 {isOpen ? <X size={24} /> : <Menu size={24} />}

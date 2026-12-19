@@ -52,7 +52,9 @@ export const PropertyHeader: React.FC<PropertyHeaderProps> = ({
             <span className="text-sm sm:text-lg truncate">{property.location.city}</span>
           </div>
           <div className="flex justify-between items-center w-full sm:block">
-            {/* Rating */}
+            {/* Rating — only once someone has rated; empty stars and "N/A (0 avis)"
+                undersell the listing (the section below still invites a review). */}
+            {(property.ratingsCount || 0) > 0 ? (
             <div className="flex items-center">
               <div className="flex text-yellow-400 mr-2 flex-shrink-0">
                 {[...Array(5)].map((_, i) => (
@@ -68,9 +70,10 @@ export const PropertyHeader: React.FC<PropertyHeaderProps> = ({
                 {property.averageRating ? property.averageRating.toFixed(1) : 'N/A'}
               </span>
               <span className="text-gray-500 ml-1 text-[10px] sm:text-sm shadow-sm whitespace-nowrap">
-                ({property.ratingsCount || 0} {t('reviewsCount')})
+                ({property.ratingsCount} {t('reviewsCount')})
               </span>
             </div>
+            ) : <span />}
 
             {/* Share & Favorite/Edit (Mobile) */}
             <div className="flex gap-2 sm:hidden flex-shrink-0">

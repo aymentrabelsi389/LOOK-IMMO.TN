@@ -402,14 +402,8 @@ const DashboardPage: React.FC = () => {
   const activeDemands = clientDemands.filter((d) => d.status === 'searching' || d.status === 'contacted').length;
   const matchedDemandsCount = clientDemands.filter((d) => d.status === 'matched').length;
 
+  // The API already scopes a client's appointments to their own account.
   const upcomingAppointments = appointments
-    .filter(
-      (apt) =>
-        isAdminOrAgent ||
-        apt.userId === user.id ||
-        (apt.clientEmail && apt.clientEmail === user.email) ||
-        (apt.clientPhone && apt.clientPhone === user.phone)
-    )
     .filter((apt) => apt.status === 'pending' || apt.status === 'accepted' || apt.status === 'rejected')
     .filter((apt) => {
       const d = new Date(apt.date);

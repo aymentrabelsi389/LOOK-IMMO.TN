@@ -119,6 +119,7 @@ model User {
   favorites     Favorite[]
   ratings       Rating[]
   refreshTokens RefreshToken[]
+  appointments  Appointment[]
   lastLogin     DateTime?
   resetCodeHash String?
   resetCodeExpiresAt DateTime?
@@ -203,7 +204,15 @@ model Appointment {
   propertyId String?
   property   Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
 
+  // Account that booked it (set only when a logged-in client books). This,
+  // not clientEmail/clientPhone, decides who may view, edit or cancel it:
+  // a profile phone is unverified and free to change, so matching on it
+  // let any client claim anyone's appointments.
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
   @@index([status, date])
+  @@index([userId])
   @@index([propertyId])
   @@index([createdAt]) // For recent appointments lookup
 }

@@ -7,16 +7,27 @@ import { logger } from '../../core/logger/logger';
 import { asyncHandler, BadRequestError, NotFoundError, ForbiddenError } from '../../core/errors';
 import { CreateAppointmentDTO, UpdateAppointmentDTO } from './appointment.schema';
 
+const isStaff = (role?: string): boolean => role === 'admin' || role === 'agent';
+
+// Staff see every appointment; a client only the ones booked from their own
+// account. Ownership is the appointment's userId — never clientEmail or
+// clientPhone, which any client can make match by editing their profile.
+const assertCanAccess = (appointment: { userId: string | null }, user: AuthRequest['user']): void => {
+    if (isStaff(user?.role)) return;
+    if (!user || appointment.userId !== user.id) {
+        throw new ForbiddenError('Access denied');
+    }
+};
+
 // Get all appointments
 export const getAppointments = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const { status, propertyId, search } = req.query;
     const authReq = req as AuthRequest;
     const role = authReq.user?.role;
     const userId = authReq.user?.id;
-    const email = authReq.user?.email;
 
     let appointments;
-    if (role === 'admin' || role === 'agent') {
+    if (isStaff(role)) {
         appointments = await prisma.appointment.findMany({
             where: {
                 ...(status && status !== 'all' ? { status: status as any } : {}),
@@ -39,20 +50,8 @@ export const getAppointments = asyncHandler(async (req: Request, res: Response):
         });
     } else {
         // Clients can only see their own appointments
-        const conditions: any[] = [];
-        if (email) conditions.push({ clientEmail: email });
-
-        const userRecord = userId ? await prisma.user.findUnique({
-            where: { id: userId },
-            select: { phone: true }
-        }) : null;
-
-        if (userRecord?.phone) {
-            conditions.push({ clientPhone: userRecord.phone });
-        }
-
         appointments = await prisma.appointment.findMany({
-            where: conditions.length > 0 ? { OR: conditions } : { id: 'none' },
+            where: { userId: userId ?? 'none' },
             include: {
                 property: {
                     select: { id: true, title: true, city: true },
@@ -69,9 +68,6 @@ export const getAppointments = asyncHandler(async (req: Request, res: Response):
 export const getAppointment = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const { id } = req.params;
     const authReq = req as AuthRequest;
-    const role = authReq.user?.role;
-    const userId = authReq.user?.id;
-    const email = authReq.user?.email;
 
     const appointment = await prisma.appointment.findUnique({
         where: { id },
@@ -86,19 +82,7 @@ export const getAppointment = asyncHandler(async (req: Request, res: Response): 
         throw new NotFoundError('Appointment not found');
     }
 
-    // Fetch user phone to do full phone matching as well
-    const userRecord = userId ? await prisma.user.findUnique({
-        where: { id: userId },
-        select: { phone: true }
-    }) : null;
-
-    // Authorization check: Admin/Agent or the owner of the appointment (by email or phone)
-    const isOwner = (appointment.clientEmail && appointment.clientEmail === email) ||
-                    (appointment.clientPhone && userRecord?.phone && appointment.clientPhone === userRecord.phone);
-
-    if (role !== 'admin' && role !== 'agent' && !isOwner) {
-        throw new ForbiddenError('Access denied');
-    }
+    assertCanAccess(appointment, authReq.user);
 
     res.json(appointment);
 });
@@ -123,6 +107,14 @@ export const createAppointment = asyncHandler(async (req: Request<Record<string,
         }
     }
 
+    // A logged-in client booking for themselves owns the appointment. Staff
+    // booking on a client's behalf don't, and the account is re-checked so a
+    // still-valid token for a deleted user can't trip the foreign key.
+    const bookingUser = (req as AuthRequest).user;
+    const ownerId = bookingUser && !isStaff(bookingUser.role)
+        ? (await prisma.user.findUnique({ where: { id: bookingUser.id }, select: { id: true } }))?.id ?? null
+        : null;
+
     const appointment = await prisma.appointment.create({
         data: {
             clientName,
@@ -135,6 +127,7 @@ export const createAppointment = asyncHandler(async (req: Request<Record<string,
             source: (source || 'other') as any,
             meetingType: (meetingType || 'visite') as any,
             status: 'pending',
+            userId: ownerId,
         },
         include: {
             property: {
@@ -164,31 +157,19 @@ export const createAppointment = asyncHandler(async (req: Request<Record<string,
             metadata: { appointmentId: appointment.id }
         });
 
-        // Find matching user to emit to their personal socket room and create personal notification
-        if (appointment.clientEmail || appointment.clientPhone) {
-            const clientUser = await prisma.user.findFirst({
-                where: {
-                    OR: [
-                        ...(appointment.clientEmail ? [{ email: appointment.clientEmail }] : []),
-                        ...(appointment.clientPhone ? [{ phone: appointment.clientPhone }] : [])
-                    ]
-                },
-                select: { id: true }
-            });
-            if (clientUser) {
-                emitToUser(clientUser.id, 'appointment_new', appointment);
+        // Notify the owning client in their personal socket room and inbox
+        if (appointment.userId) {
+            emitToUser(appointment.userId, 'appointment_new', appointment);
 
-                // Create notification for the client user
-                await createNotification({
-                    type: 'appointment_new',
-                    title: 'Rendez-vous Confirmé',
-                    message: `Votre demande de rendez-vous pour le ${formattedDate}${timeLabel} a été reçue.`,
-                    icon: 'Calendar',
-                    link: '/dashboard',
-                    userId: clientUser.id,
-                    metadata: { appointmentId: appointment.id }
-                });
-            }
+            await createNotification({
+                type: 'appointment_new',
+                title: 'Rendez-vous Confirmé',
+                message: `Votre demande de rendez-vous pour le ${formattedDate}${timeLabel} a été reçue.`,
+                icon: 'Calendar',
+                link: '/dashboard',
+                userId: appointment.userId,
+                metadata: { appointmentId: appointment.id }
+            });
         }
     } catch (notifErr) {
         logger.error('Failed to create appointment notifications:', notifErr);
@@ -209,24 +190,10 @@ export const updateAppointment = asyncHandler(async (req: AuthRequest & { body: 
         throw new NotFoundError('Appointment not found');
     }
 
-    const { role, id: userId, email } = req.user || {};
-
-    // Fetch user phone to do full phone matching as well
-    const userRecord = userId ? await prisma.user.findUnique({
-        where: { id: userId },
-        select: { phone: true }
-    }) : null;
-
-    // Authorization check: Admin/Agent or the owner of the appointment (by email or phone)
-    const isOwner = (existingAppointment.clientEmail && existingAppointment.clientEmail === email) ||
-                    (existingAppointment.clientPhone && userRecord?.phone && existingAppointment.clientPhone === userRecord.phone);
-
-    if (role !== 'admin' && role !== 'agent' && !isOwner) {
-        throw new ForbiddenError('Access denied');
-    }
+    assertCanAccess(existingAppointment, req.user);
 
     // Clients cannot approve/accept their own appointments! Only Admins/Agents can change status (except to cancel/reject their own)!
-    if (role !== 'admin' && role !== 'agent' && status && status !== existingAppointment.status) {
+    if (!isStaff(req.user?.role) && status && status !== existingAppointment.status) {
         if (status !== 'rejected') {
             throw new ForbiddenError('Access denied: Clients cannot approve or reopen appointments');
         }
@@ -289,20 +256,8 @@ export const updateAppointment = asyncHandler(async (req: AuthRequest & { body: 
     // Emit socket event for real-time updates
     emitToAdmin('appointment_update', appointment);
 
-    // Find matching user to emit to their personal socket room
-    if (appointment.clientEmail || appointment.clientPhone) {
-        const clientUser = await prisma.user.findFirst({
-            where: {
-                OR: [
-                    ...(appointment.clientEmail ? [{ email: appointment.clientEmail }] : []),
-                    ...(appointment.clientPhone ? [{ phone: appointment.clientPhone }] : [])
-                ]
-            },
-            select: { id: true }
-        });
-        if (clientUser) {
-            emitToUser(clientUser.id, 'appointment_update', appointment);
-        }
+    if (appointment.userId) {
+        emitToUser(appointment.userId, 'appointment_update', appointment);
     }
 });
 
@@ -310,9 +265,6 @@ export const updateAppointment = asyncHandler(async (req: AuthRequest & { body: 
 export const deleteAppointment = asyncHandler(async (req: Request, res: Response): Promise<void> => {
     const { id } = req.params;
     const authReq = req as AuthRequest;
-    const role = authReq.user?.role;
-    const userId = authReq.user?.id;
-    const email = authReq.user?.email;
 
     const appointment = await prisma.appointment.findUnique({
         where: { id },
@@ -323,19 +275,7 @@ export const deleteAppointment = asyncHandler(async (req: Request, res: Response
         throw new NotFoundError('Appointment not found');
     }
 
-    // Fetch user phone to do full phone matching as well
-    const userRecord = userId ? await prisma.user.findUnique({
-        where: { id: userId },
-        select: { phone: true }
-    }) : null;
-
-    // Authorization check: Admin/Agent or the owner of the appointment (by email or phone)
-    const isOwner = (appointment.clientEmail && appointment.clientEmail === email) ||
-                    (appointment.clientPhone && userRecord?.phone && appointment.clientPhone === userRecord.phone);
-
-    if (role !== 'admin' && role !== 'agent' && !isOwner) {
-        throw new ForbiddenError('Access denied');
-    }
+    assertCanAccess(appointment, authReq.user);
 
     await prisma.appointment.delete({
         where: { id },
@@ -365,19 +305,7 @@ export const deleteAppointment = asyncHandler(async (req: Request, res: Response
     // Emit socket event for real-time updates
     emitToAdmin('appointment_delete', { id });
 
-    // Find matching user to emit to their personal socket room
-    if (appointment.clientEmail || appointment.clientPhone) {
-        const clientUser = await prisma.user.findFirst({
-            where: {
-                OR: [
-                    ...(appointment.clientEmail ? [{ email: appointment.clientEmail }] : []),
-                    ...(appointment.clientPhone ? [{ phone: appointment.clientPhone }] : [])
-                ]
-            },
-            select: { id: true }
-        });
-        if (clientUser) {
-            emitToUser(clientUser.id, 'appointment_delete', { id });
-        }
+    if (appointment.userId) {
+        emitToUser(appointment.userId, 'appointment_delete', { id });
     }
 });

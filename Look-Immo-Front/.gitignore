@@ -18,7 +18,7 @@ build/
 out/
 .next/
 
-# Generated at build time by scripts/generate-sitemap.mjs — don't commit a stale one
+# sitemap.xml is served live by server/sitemap.mjs; never ship a static copy
 public/sitemap.xml
 
 # Environment variables

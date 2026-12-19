@@ -23,6 +23,7 @@ import {
   defaultMeta,
   escapeHtml,
 } from './seoMeta.mjs';
+import { createSitemapProvider } from './sitemap.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = process.env.DIST_DIR || path.resolve(__dirname, '../dist');
@@ -34,7 +35,6 @@ const SITE_URL = (process.env.SITE_URL || 'https://look-immo.tn').replace(/\/$/,
 // Backend API origin, reachable from wherever this server runs (may differ
 // from the browser-facing VITE_API_URL, e.g. an internal service hostname).
 const API_URL = (process.env.PRERENDER_API_URL || process.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
-const BACKEND_URL = (process.env.PRERENDER_BACKEND_URL || API_URL.replace(/\/api$/, ''));
 
 let indexHtmlTemplate = null;
 async function getIndexHtmlTemplate() {
@@ -116,14 +116,14 @@ async function resolveMetaForRequest(pathname) {
   const propertyMatch = pathname.match(/^\/property\/([^/]+)\/?$/);
   if (propertyMatch) {
     const property = await fetchJson(`${API_URL}/properties/${propertyMatch[1]}`);
-    const meta = buildPropertyMeta(property, { siteUrl: SITE_URL, backendUrl: BACKEND_URL, pathname });
+    const meta = buildPropertyMeta(property, { siteUrl: SITE_URL, pathname });
     if (meta) return meta;
   }
 
   const blogMatch = pathname.match(/^\/blog-post\/([^/]+)\/?$/);
   if (blogMatch) {
     const post = await fetchJson(`${API_URL}/blog/${blogMatch[1]}`);
-    const meta = buildBlogPostMeta(post, { siteUrl: SITE_URL, backendUrl: BACKEND_URL, pathname });
+    const meta = buildBlogPostMeta(post, { siteUrl: SITE_URL, pathname });
     if (meta) return meta;
   }
 
@@ -140,7 +140,18 @@ app.use('/uploads', express.static(UPLOADS_DIR, {
   immutable: true,
 }));
 
-// Static assets (JS/CSS/images/fonts/robots.txt/sitemap.xml) — identical to
+// Live sitemap (registered before static files so a stale dist/sitemap.xml
+// can never shadow it). Cached in memory; see sitemap.mjs.
+const getSitemap = createSitemapProvider({ fetchJson, apiUrl: API_URL, siteUrl: SITE_URL });
+app.get('/sitemap.xml', async (req, res, next) => {
+  try {
+    res.type('application/xml').set('Cache-Control', 'public, max-age=900').send(await getSitemap());
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Static assets (JS/CSS/images/fonts/robots.txt) — identical to
 // what nginx was doing. index:false so "/" falls through to our own handler
 // below instead of being served here unconditionally.
 app.use(express.static(DIST_DIR, { index: false, maxAge: '1y', immutable: true }));

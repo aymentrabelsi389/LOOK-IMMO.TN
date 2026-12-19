@@ -88,12 +88,18 @@ const PropertyDetailsPage: React.FC = () => {
     }
   }, [property, user]);
 
+  // "Villa à vendre à Menzah" — same wording server/seoMeta.mjs gives crawlers.
+  const seoListing = property
+    ? `${formatPropertyType(property.type, undefined, t)} ${property.listingType === 'sale' ? t('seoForSaleIn') : t('seoForRentIn')} ${property.location.city}`
+    : '';
+  const seoZone = property && property.location.address && property.location.address !== property.location.city
+    ? `, ${property.location.address}` : '';
   useSEO({
     title: property
-      ? `${displayTitle || property.title} - ${formatPropertyType(property.type, undefined, t)} à ${property.listingType === 'sale' ? (t('forSale') || 'Vente') : (t('forRent') || 'Location')} à ${property.location.city}`
+      ? `${displayTitle || property.title} - ${seoListing}`
       : t('propertyNotFound'),
     description: property
-      ? `${formatPropertyType(property.type, undefined, t)} à ${property.listingType === 'sale' ? (t('tabBuy') || 'vendre') : (t('tabRent') || 'louer')} située à ${property.location.city}, ${property.location.address}. ${property.features.bedrooms ? `${property.features.bedrooms} chambres, ` : ''}${property.features.bathrooms ? `${property.features.bathrooms} SDB, ` : ''}${property.features.area}m². Découvrez les photos et détails de cette propriété d'exception.`
+      ? `${seoListing}${seoZone}. ${property.features.bedrooms ? `${property.features.bedrooms} chambres, ` : ''}${property.features.bathrooms ? `${property.features.bathrooms} SDB, ` : ''}${property.features.area ? `${property.features.area} m². ` : ''}Découvrez les photos et détails de cette propriété d'exception.`
       : "Découvrez les détails de cette propriété d'exception sur Look Immo."
   });
 

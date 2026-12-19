@@ -93,6 +93,8 @@ export const translations = {
     // Property Card Badges & Info
     forSale: 'À VENDRE',
     forRent: 'À LOUER',
+    seoForSaleIn: 'à vendre à',
+    seoForRentIn: 'à louer à',
     sold: 'VENDU',
     rented: 'LOUÉ',
     exclusive: 'EXCLUSIVITÉ',
@@ -463,6 +465,8 @@ export const translations = {
     // Property Card Badges & Info
     forSale: 'FOR SALE',
     forRent: 'FOR RENT',
+    seoForSaleIn: 'for sale in',
+    seoForRentIn: 'for rent in',
     sold: 'SOLD',
     rented: 'RENTED',
     exclusive: 'EXCLUSIVE',

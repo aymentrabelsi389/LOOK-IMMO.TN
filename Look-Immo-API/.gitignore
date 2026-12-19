@@ -26,3 +26,7 @@ Thumbs.db
 
 # PM2
 .pm2/
+
+# Runtime logs (logger writes to src/logs in dev, dist/logs when built)
+src/logs/
+*.log

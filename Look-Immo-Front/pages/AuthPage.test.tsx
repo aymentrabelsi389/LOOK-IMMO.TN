@@ -104,6 +104,18 @@ describe('login form', () => {
     await act(async () => finish(user('client')));
   });
 
+  it('keeps an accessible name on the button while signing in (spinner only on screen)', async () => {
+    let finish!: (v: unknown) => void;
+    login.mockReturnValue(new Promise((r) => { finish = r; }) as never);
+    render(<AuthPage />);
+
+    const u = await fillLogin();
+    await u.click(submit());
+
+    expect(screen.getByRole('button', { name: 'Connexion en cours…' })).toBe(submit());
+    await act(async () => finish(user('client')));
+  });
+
   it('does not call the server when required fields are empty', async () => {
     render(<AuthPage />);
     await userEvent.setup().click(submit());

@@ -223,7 +223,10 @@ const AuthPage = ({ initialMode = 'login' }: AuthPageProps) => {
             className="w-full mt-2 py-3.5 bg-brand-dark hover:bg-slate-800 text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-200 text-sm flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60"
           >
             {loading ? (
-              <RefreshCw className="w-5 h-5 animate-spin text-white" />
+              <>
+                <RefreshCw className="w-5 h-5 animate-spin text-white" aria-hidden="true" />
+                <span className="sr-only">{isLogin ? 'Connexion en cours…' : 'Inscription en cours…'}</span>
+              </>
             ) : (
               <>
                 <span>{isLogin ? 'Se connecter' : "S'inscrire"}</span>

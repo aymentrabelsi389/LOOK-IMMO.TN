@@ -42,7 +42,7 @@ export const PropertyMobileBookingBar: React.FC<PropertyMobileBookingBarProps> =
         )}
         {/* Short visible label leaves room for 7-digit prices on narrow phones. */}
         <button type="button" onClick={onBookVisit} aria-label={t('bookVisitButton')}
-          className="shrink-0 h-12 px-3 rounded-xl bg-blue-600 text-white font-semibold flex items-center gap-2 shadow-md active:scale-[0.98] transition">
+          className="shrink-0 h-12 px-3 rounded-xl bg-brand-teal-dark text-white font-semibold flex items-center gap-2 shadow-md active:scale-[0.98] transition">
           <Calendar size={18} aria-hidden="true" />
           {t('bookVisitShort')}
         </button>

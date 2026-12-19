@@ -64,7 +64,7 @@ export const CustomDatePicker: React.FC<DatePickerProps> = ({ id, value, onChang
         className={`w-full flex items-center justify-between px-4 py-3 bg-white border rounded-xl focus:outline-none focus:ring-2 transition-all text-left shadow-sm cursor-pointer ${
           error
             ? 'border-red-400 ring-2 ring-red-100 hover:border-red-500'
-            : 'border-gray-200 hover:border-blue-500 focus:ring-blue-50'
+            : 'border-gray-200 hover:border-brand-teal focus:ring-brand-teal/10'
         }`}
       >
         <span className={value ? "text-gray-900 font-semibold text-sm whitespace-nowrap" : "text-gray-400 text-sm whitespace-nowrap"}>
@@ -200,7 +200,7 @@ export const CustomTimePicker: React.FC<TimePickerProps> = ({ id, value, onChang
             error
               ? 'border-red-400 ring-2 ring-red-100 hover:border-red-500'
               : value
-              ? 'border-gray-200 hover:border-blue-500 focus:ring-blue-50'
+              ? 'border-gray-200 hover:border-brand-teal focus:ring-brand-teal/10'
               : 'border-amber-200 bg-amber-50/30 hover:border-amber-400 focus:ring-amber-50'
           }`}
         >
@@ -209,7 +209,7 @@ export const CustomTimePicker: React.FC<TimePickerProps> = ({ id, value, onChang
           </span>
           <div className={`flex items-center gap-1.5 ${value ? 'pr-6' : ''} ${error ? 'text-red-400' : value ? 'text-gray-400' : 'text-amber-400'}`}>
             <Clock size={16} />
-            <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-500' : ''}`} />
+            <ChevronDown size={16} className={`transition-transform duration-300 ${isOpen ? 'rotate-180 text-brand-teal' : ''}`} />
           </div>
         </button>
 

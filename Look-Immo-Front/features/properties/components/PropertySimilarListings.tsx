@@ -78,7 +78,7 @@ const SimilarPropertyItem: React.FC<{
           <div className="flex items-center justify-between gap-2 mt-3">
             <div className="flex items-center gap-1.5 overflow-hidden">
               <div className="flex items-center text-[10px] text-gray-500 bg-gray-50/60 px-2 py-1 rounded-lg border border-gray-100 shrink-0 font-sans">
-                <MapPin size={10} className="mr-1 text-blue-500" />
+                <MapPin size={10} className="mr-1 text-brand-teal" />
                 <span className="truncate max-w-[80px] font-bold uppercase tracking-wider">{prop.location.city}</span>
               </div>
 
@@ -93,7 +93,7 @@ const SimilarPropertyItem: React.FC<{
             <Price
               amount={prop.price}
               priceType={prop.type === 'land' ? 'per_m2' : 'total'}
-              className="text-blue-600 font-extrabold text-sm whitespace-nowrap font-serif"
+              className="text-brand-teal-dark font-extrabold text-sm whitespace-nowrap font-serif"
             />
           </div>
         </div>

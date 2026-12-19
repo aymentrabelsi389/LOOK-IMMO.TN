@@ -19,7 +19,7 @@ interface PropertyBookingFormProps {
   }) => Promise<void>;
 }
 
-const inputClass = 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 text-gray-900';
+const inputClass = 'w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 text-gray-900';
 
 export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
   property,
@@ -124,7 +124,7 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
 
   const signInLink = !user && (
     <p className="text-center text-sm text-gray-500">
-      <button type="button" onClick={onOpenAuth} className="font-semibold text-blue-600 hover:underline">
+      <button type="button" onClick={onOpenAuth} className="font-semibold text-brand-teal-dark hover:underline">
         {t('alreadyClientSignIn')}
       </button>
     </p>
@@ -138,7 +138,7 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
           onClick={() => setContactTab('message')}
           className={`flex-1 py-4 px-4 text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
             contactTab === 'message'
-              ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50'
+              ? 'text-brand-teal-dark border-b-2 border-brand-teal-dark bg-brand-teal/5'
               : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
           }`}
         >
@@ -149,7 +149,7 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
           onClick={() => setContactTab('appointment')}
           className={`flex-1 py-4 px-4 text-sm font-semibold transition-all flex items-center justify-center gap-2 ${
             contactTab === 'appointment'
-              ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50'
+              ? 'text-brand-teal-dark border-b-2 border-brand-teal-dark bg-brand-teal/5'
               : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
           }`}
         >
@@ -176,12 +176,12 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
                     minLength={10}
                     rows={5}
                     placeholder={t('writeMessagePlaceholder')}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 resize-none text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 resize-none text-gray-900"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition shadow-md flex items-center justify-center gap-2"
+                  className="w-full bg-brand-teal-dark text-white py-3 rounded-xl font-semibold hover:bg-brand-dark transition shadow-md flex items-center justify-center gap-2"
                 >
                   <Send size={18} />
                   {t('sendMessageButton')}
@@ -232,12 +232,12 @@ export const PropertyBookingForm: React.FC<PropertyBookingFormProps> = ({
                     onChange={(e) => setAppointmentForm({ ...appointmentForm, message: e.target.value })}
                     rows={3}
                     placeholder={t('appointmentMessagePlaceholder')}
-                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-50 resize-none text-gray-900"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:border-brand-teal focus:ring-2 focus:ring-brand-teal/10 resize-none text-gray-900"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition shadow-md flex items-center justify-center gap-2"
+                  className="w-full bg-brand-teal-dark text-white py-3 rounded-xl font-semibold hover:bg-brand-dark transition shadow-md flex items-center justify-center gap-2"
                 >
                   <Calendar size={18} />
                   {t('bookNowButton')}

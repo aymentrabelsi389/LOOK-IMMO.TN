@@ -130,12 +130,12 @@ export const PropertyFeaturesGrid: React.FC<PropertyFeaturesGridProps> = ({ prop
               <div className="flex items-center gap-1.5">
                 {isTranslating ? (
                   <>
-                    <Loader2 size={14} className="animate-spin text-blue-600" />
+                    <Loader2 size={14} className="animate-spin text-brand-teal" />
                     <span className="italic">{t('translating')}</span>
                   </>
                 ) : isTranslated ? (
                   <>
-                    <Globe size={14} className="text-blue-500" />
+                    <Globe size={14} className="text-brand-teal" />
                     <span>{t('translatedFromFrench')}</span>
                   </>
                 ) : null}
@@ -144,7 +144,7 @@ export const PropertyFeaturesGrid: React.FC<PropertyFeaturesGridProps> = ({ prop
                 <button
                   type="button"
                   onClick={toggleOriginal}
-                  className="text-blue-600 hover:text-blue-800 font-semibold underline underline-offset-2 transition-colors cursor-pointer"
+                  className="text-brand-teal-dark hover:text-brand-dark font-semibold underline underline-offset-2 transition-colors cursor-pointer"
                 >
                   {showOriginal ? t('showTranslation') : t('showOriginal')}
                 </button>

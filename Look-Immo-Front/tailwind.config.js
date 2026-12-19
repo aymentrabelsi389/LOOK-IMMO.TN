@@ -18,6 +18,9 @@ export default {
           dark: '#0C1F32',    // New Dark Navy
           primary: '#1E3A8A', // Standard Blue fallback
           teal: '#00A9C7',    // New Teal Blue Accent
+          // Same hue, deep enough for white text / text on white (4.7:1, WCAG AA);
+          // #00A9C7 is only 2.8:1, so keep it for icons, borders and highlights.
+          'teal-dark': '#007F99',
           grey: '#64748B',    // Metallic Grey
           light: '#F8FAFC',   // Light Background
         }

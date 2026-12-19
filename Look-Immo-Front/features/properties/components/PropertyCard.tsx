@@ -66,7 +66,7 @@ const PropertyCard: React.FC<PropertyCardProps> = memo(({ property, onSelect, is
             decoding={priority ? 'sync' : 'async'}
           />
           <div className="absolute top-3 left-3 flex flex-col space-y-1 z-20 pointer-events-none">
-            <span className={`px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider text-white shadow-md ${property.listingType === 'sale' ? 'bg-blue-600' : 'bg-green-600'}`}>
+            <span className={`px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider text-white shadow-md ${property.listingType === 'sale' ? 'bg-brand-teal-dark' : 'bg-green-600'}`}>
               {property.listingType === 'sale' ? t('forSale') : t('forRent')}
             </span>
             {property.status === 'sold' && <span className="px-1.5 md:px-3 py-0.5 md:py-1 rounded-full text-[9px] md:text-xs font-bold uppercase tracking-wide md:tracking-wider text-white bg-red-600 shadow-md">{t('sold')}</span>}

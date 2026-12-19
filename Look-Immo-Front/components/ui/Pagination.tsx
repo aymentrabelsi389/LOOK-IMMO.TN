@@ -49,7 +49,7 @@ const Pagination = ({
           onClick={handleClick(() => onPageSelect(page))}
           className={`min-w-[32px] h-8 px-2 flex items-center justify-center rounded-lg text-xs font-bold transition-all ${
             currentPage === page
-              ? 'bg-blue-600 text-white shadow-md shadow-blue-200'
+              ? 'bg-brand-teal-dark text-white shadow-md shadow-brand-teal/20'
               : 'text-gray-600 hover:bg-gray-50 border border-transparent hover:border-gray-100'
           }`}
         >

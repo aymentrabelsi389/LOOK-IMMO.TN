@@ -191,7 +191,7 @@ export const PropertyGallery: React.FC<PropertyGalleryProps> = ({
         {/* Floating Badge */}
         {listingType && (
           <div className="absolute top-4 left-4 z-20">
-            <span className={`px-2.5 py-1 md:px-4 md:py-2 rounded-full text-[11px] md:text-sm font-bold uppercase tracking-wider text-white shadow-lg ${listingType === 'sale' ? 'bg-gradient-to-r from-blue-600 to-blue-700' : 'bg-gradient-to-r from-green-600 to-green-700'}`}>
+            <span className={`px-2.5 py-1 md:px-4 md:py-2 rounded-full text-[11px] md:text-sm font-bold uppercase tracking-wider text-white shadow-lg ${listingType === 'sale' ? 'bg-brand-teal-dark' : 'bg-gradient-to-r from-green-600 to-green-700'}`}>
               {listingType === 'sale' ? t('forSale') : t('forRent')}
             </span>
           </div>
@@ -254,7 +254,7 @@ export const PropertyGallery: React.FC<PropertyGalleryProps> = ({
                   backgroundColor: getLQIP(img) ? undefined : '#e5e7eb',
                 }}
                 className={`flex-shrink-0 w-24 h-16 md:w-28 md:h-20 rounded-lg overflow-hidden border-[3px] transition-all duration-300 snap-center focus:outline-none ${idx === currentImageIndex
-                    ? 'border-blue-600 shadow-[0_0_15px_rgba(37,99,235,0.35)] scale-105 z-10'
+                    ? 'border-brand-teal shadow-[0_0_15px_rgba(0,169,199,0.35)] scale-105 z-10'
                     : 'border-transparent opacity-60 hover:opacity-100 hover:border-gray-200'
                   }`}
               >

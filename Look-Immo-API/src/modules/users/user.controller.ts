@@ -5,6 +5,7 @@ import { prisma } from '../../core/database/prisma';
 import { COOKIE_OPTIONS } from '../auth/auth.controller';
 import { createNotification } from '../notifications/notification.service';
 import { logger } from '../../core/logger/logger';
+import { syncUserSockets } from '../../core/socket/socket';
 import { asyncHandler, BadRequestError, NotFoundError, UnauthorizedError, ForbiddenError, ConflictError } from '../../core/errors';
 import { CreateUserDTO, UpdateUserDTO } from './user.schema';
 
@@ -243,6 +244,9 @@ export const updateUser = asyncHandler(async (req: AuthRequest & { body: UpdateU
 
     // Notification if role changed
     if (role && role !== existingUser.role) {
+        // REST requests already use the new role (auth reads it per request);
+        // move their open realtime connections in or out of the admin room too.
+        await syncUserSockets(id, role);
         try {
             await createNotification({
                 type: 'user_role_change',
@@ -285,6 +289,8 @@ export const deleteUser = asyncHandler(async (req: Request, res: Response): Prom
     await prisma.user.delete({
         where: { id },
     });
+    // Drop their open realtime connections (REST access already ends on the next request).
+    await syncUserSockets(id, null);
 
     // Create notification
     try {

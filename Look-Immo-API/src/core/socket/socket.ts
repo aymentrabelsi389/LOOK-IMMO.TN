@@ -1,10 +1,10 @@
 import { Server as SocketServer, Socket } from 'socket.io';
 import { Server as HttpServer } from 'http';
-import jwt from 'jsonwebtoken';
 import { parse as parseCookie } from 'cookie';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { createClient } from 'redis';
 import { logger } from '../logger/logger';
+import { resolveTokenUser } from '../../middleware/auth';
 
 interface AuthedSocket extends Socket {
     data: {
@@ -27,7 +27,7 @@ let subClient: ReturnType<typeof createClient> | null = null;
  * connects (so anonymous visitors can use non-privileged, unauthenticated
  * features if any exist) but is not joined to any admin/user room.
  */
-const authenticateSocket = (socket: AuthedSocket, next: (err?: Error) => void) => {
+const authenticateSocket = async (socket: AuthedSocket, next: (err?: Error) => void) => {
     try {
         const cookieHeader = socket.handshake.headers.cookie;
         const cookies = cookieHeader ? parseCookie(cookieHeader) : {};
@@ -43,19 +43,19 @@ const authenticateSocket = (socket: AuthedSocket, next: (err?: Error) => void) =
             return next();
         }
 
-        const secret = process.env.JWT_SECRET;
-        if (!secret) {
-            logger.error('[SOCKET] JWT_SECRET not set — rejecting authenticated handshake');
-            return next();
+        // Same check as the REST API: role from the database, deleted users
+        // connect as anonymous. Later role changes are applied to open sockets
+        // by syncUserSockets().
+        const user = await resolveTokenUser(token);
+        if (user) {
+            socket.data.userId = user.id;
+            socket.data.role = user.role;
         }
-
-        const decoded = jwt.verify(token, secret) as { id: string; role: string };
-        socket.data.userId = decoded.id;
-        socket.data.role = decoded.role;
         next();
-    } catch {
-        // Invalid/expired token — treat as anonymous rather than hard-failing
-        // the connection (frontend may still want a non-privileged socket).
+    } catch (err) {
+        // Invalid/expired token (or lookup failure) — treat as anonymous rather
+        // than hard-failing the connection; no privileged rooms are joined.
+        logger.debug('[SOCKET] handshake auth failed, connecting as anonymous', { message: (err as Error)?.message });
         next();
     }
 };
@@ -116,7 +116,7 @@ export const initSocket = (server: HttpServer) => {
         // another user's room or the admin room without a valid token.
         if (userId) {
             socket.join(`user:${userId}`);
-            if (role === 'admin' || role === 'agent') {
+            if (isStaff(role)) {
                 socket.join('admin-room');
             }
         }
@@ -149,6 +149,26 @@ export const getIO = () => {
 export const emitToAdmin = (event: string, data: any) => {
     if (io) {
         io.to('admin-room').emit(event, data);
+    }
+};
+
+const isStaff = (role?: string | null) => role === 'admin' || role === 'agent';
+
+/**
+ * Apply a role change or account deletion to the user's already-open sockets
+ * (they are only authenticated at handshake, and a tab can stay connected for
+ * hours). role = null means the account was deleted: disconnect them.
+ * Works across processes through the Redis adapter.
+ */
+export const syncUserSockets = async (userId: string, role: string | null): Promise<void> => {
+    if (!io) return;
+    const sockets = io.in(`user:${userId}`);
+    if (role === null) {
+        sockets.disconnectSockets(true);
+    } else if (isStaff(role)) {
+        sockets.socketsJoin('admin-room');
+    } else {
+        sockets.socketsLeave('admin-room');
     }
 };
 

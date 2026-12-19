@@ -42,51 +42,20 @@ export default defineConfig(({ mode }) => {
       },
       rollupOptions: {
         output: {
+          // Only the React core gets a named chunk: every page needs it and it
+          // changes rarely, so browsers keep it cached across deploys.
+          //
+          // Everything else is deliberately left to Rollup, which places each
+          // library with the code that imports it. A previous catch-all
+          // (`return 'vendor'` for all of node_modules) forced libraries that
+          // are only ever imported lazily — heic2any (~1.3 MB, admin photo
+          // upload), recharts and its redux/decimal deps (admin dashboard),
+          // dompurify (blog posts) — into one 1.7 MB chunk that every visitor
+          // downloaded on the first page view.
           manualChunks(id) {
-            if (!id.includes('node_modules')) return;
-
-            // ── Mapping layer: heaviest libraries first ──────────────────────
-            // Leaflet + react-leaflet (map rendering) — only used on
-            // ContactPage and PropertyDetailsPage
-            if (id.includes('leaflet') || id.includes('react-leaflet')) {
-              return 'vendor-leaflet';
+            if (/[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run[\\/]router)[\\/]/.test(id)) {
+              return 'vendor-react';
             }
-
-            // Recharts + D3 (chart rendering) — only used in admin
-            // DashboardStats, never on public routes
-            if (id.includes('recharts') || id.includes('/d3')) {
-              return 'vendor-charts';
-            }
-
-            // socket.io-client — large (~180 kB), only connects after auth
-            if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
-              return 'vendor-socket';
-            }
-
-            // @dnd-kit — drag-and-drop, only in PropertiesManagement (admin)
-            if (id.includes('@dnd-kit')) {
-              return 'vendor-dnd';
-            }
-
-            // @tanstack/react-query — data fetching layer
-            if (id.includes('@tanstack')) {
-              return 'vendor-query';
-            }
-
-            // Lucide icons — large but tree-shaken; keep separate so
-            // per-route chunks don't duplicate icon code
-            if (id.includes('lucide-react')) {
-              return 'vendor-icons';
-            }
-
-            // date-fns — if present
-            if (id.includes('date-fns')) {
-              return 'vendor-date';
-            }
-
-
-            // Everything else (zustand, cookie utilities, etc.)
-            return 'vendor';
           }
         }
       }

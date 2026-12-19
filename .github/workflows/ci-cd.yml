@@ -127,10 +127,15 @@ jobs:
             # client files from the old PM2 deploy) so git never conflicts.
             git reset --hard origin/${{ github.ref_name }}
 
-            # ── 2. Rebuild containers (no layer cache = always picks up changes)
+            # ── 2. Rebuild containers ─────────────────────────────────────────
             # Only backend & frontend are rebuilt; db and redis keep running.
+            # Layer cache is on: both Dockerfiles copy package*.json and run
+            # `npm ci` before `COPY . .`, so dependencies are reinstalled only
+            # when a lockfile changes, while any code change still rebuilds
+            # from the COPY step on. --pull re-checks the node base images so
+            # their security updates still land.
             echo "🔨 Building backend and frontend images..."
-            docker compose build --no-cache backend frontend
+            docker compose build --pull backend frontend
 
             # ── 3. Recreate only the rebuilt containers with zero data loss ────
             # --force-recreate ensures the new image is used even if the config
@@ -159,5 +164,10 @@ jobs:
 
             # ── 5. Verify frontend is running ──────────────────────────────────
             docker compose ps frontend
+
+            # ── 6. Reclaim disk from superseded images ────────────────────────
+            # Each build leaves the previous image untagged ("dangling"); only
+            # those are removed — images used by running containers are kept.
+            docker image prune -f
 
             echo "✅ Deployment finished successfully!"

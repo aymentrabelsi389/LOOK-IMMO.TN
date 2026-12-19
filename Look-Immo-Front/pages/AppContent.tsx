@@ -104,7 +104,10 @@ const AppContent = () => {
       )}
 
       <main className={`flex-1 flex flex-col ${!isAdminView ? 'pt-20' : ''} overflow-x-hidden pb-20 lg:pb-0`}>
-        <Suspense fallback={<LuxuryLoader message="Chargement de la page..." />}>
+        {/* The loader is a fixed overlay and takes no space, so without the
+            spacer <main> collapses and the footer renders right under the
+            navbar, then jumps down when the page arrives (CLS ~0.8). */}
+        <Suspense fallback={<><LuxuryLoader message="Chargement de la page..." /><div className="min-h-screen" aria-hidden="true" /></>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/listings" element={<ListingsPage />} />

@@ -53,28 +53,26 @@ const BlogManagement = ({
     });
   };
 
+  // The image field only ever holds the uploaded file's URL (uploads/blog/…webp).
+  // No base64 preview: it used to be saved into the post whenever the upload
+  // failed (or the preview finished after the upload), bloating every page that
+  // shows the post and breaking its share image. The "Optimisation…" overlay
+  // covers the upload; the preview then shows the real uploaded file.
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // 1. Show local preview immediately
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData(prev => ({ ...prev, image: reader.result as string }));
-      };
-      reader.readAsDataURL(file);
-
-      // 2. Upload to server to get optimized webp file in uploads/blog/
-      setIsUploadingImage(true);
-      try {
-        const res = await uploadAPI.uploadBlogImage(file);
-        if (res?.url) {
-          setFormData(prev => ({ ...prev, image: res.url }));
-        }
-      } catch (uploadErr) {
-        console.warn("Direct image upload failed, keeping local preview", uploadErr);
-      } finally {
-        setIsUploadingImage(false);
-      }
+    const input = e.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setIsUploadingImage(true);
+    try {
+      const res = await uploadAPI.uploadBlogImage(file);
+      if (!res?.url) throw new Error('no url in upload response');
+      setFormData(prev => ({ ...prev, image: res.url }));
+    } catch (uploadErr) {
+      console.error('Blog image upload failed', uploadErr);
+      showNotification('error', "L'image n'a pas pu être envoyée. Réessayez avec une autre image (JPG, PNG ou WebP).");
+    } finally {
+      setIsUploadingImage(false);
+      input.value = ''; // allow re-selecting the same file after a failure
     }
   };
 
@@ -114,8 +112,12 @@ const BlogManagement = ({
     // Auto-generate excerpt from content (first 150 chars)
     const generatedExcerpt = formData.content.substring(0, 150) + (formData.content.length > 150 ? '...' : '');
 
+    const { image, ...rest } = formData;
     const dataToSave = {
-      ...formData,
+      ...rest,
+      // Older posts may still hold an inline base64 image the API now refuses;
+      // leave it untouched on save unless a new file was uploaded.
+      ...(image?.startsWith('data:') ? {} : { image }),
       excerpt: generatedExcerpt,
       published: true // Always publish immediately
     };
